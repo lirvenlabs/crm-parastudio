@@ -1,0 +1,2438 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parastudio — CRM & Protocole</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Nuances globales - Plus douces et premium */
+  --bg: #f3f4f6; 
+  --surface: #ffffff;
+  --surface-hover: #f9fafb;
+  --border: #e5e7eb;
+  --border-strong: #d1d5db;
+  --text: #111827;
+  --text-2: #4b5563;
+  --text-3: #9ca3af;
+  
+  /* Couleurs primaires */
+  --accent: #2563eb; 
+  --accent-light: #eff6ff; 
+  --accent-hover: #1d4ed8;
+  
+  /* Palette Spécifique des Phases (Couleurs + Fonds) */
+  --c-p0:  #ef4444; --bg-p0:  #fef2f2; /* Phase 0: Rejeté (Rouge) */
+  --c-p1:  #3b82f6; --bg-p1:  #eff6ff; /* Phase 1: Cadrage (Bleu) */
+  --c-p2:  #8b5cf6; --bg-p2:  #f5f3ff; /* Phase 2: RDV (Violet) */
+  --c-p3:  #f59e0b; --bg-p3:  #fffbeb; /* Phase 3: Appel (Orange) */
+  --c-p4:  #06b6d4; --bg-p4:  #ecfeff; /* Phase 4: Contrat (Cyan) */
+  --c-p5:  #6366f1; --bg-p5:  #eef2ff; /* Phase 5: Prod (Indigo) */
+  --c-p6:  #10b981; --bg-p6:  #ecfdf5; /* Phase 6: Livraison (Vert) */
+  --c-p99: #ec4899; --bg-p99: #fdf2f8; /* Phase Relance (Rose) */
+
+  --mono: 'JetBrains Mono', monospace;
+  --r: 8px;
+  --r-lg: 16px; /* Coins plus arrondis */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.025);
+  --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ═══ SIDEBAR ═══════════════════════════════════════════════════ */
+aside { width: 260px; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; z-index: 10; }
+.logo { padding: 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; }
+.logo-mark { width: 36px; height: 36px; background: linear-gradient(135deg, var(--accent), #1e40af); border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 2px 4px rgba(37,99,235,0.2); }
+.logo-mark svg { width: 18px; height: 18px; fill: white; }
+.logo-text strong { display: block; font-size: 15px; font-weight: 700; color: var(--text); letter-spacing: -0.01em; }
+.logo-text span { font-size: 11px; color: var(--text-3); font-family: var(--mono); letter-spacing: 0.05em; text-transform: uppercase; }
+
+nav { flex: 1; padding: 16px 12px; display: flex; flex-direction: column; gap: 4px; }
+.nav-section-label { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; color: var(--text-3); text-transform: uppercase; padding: 16px 12px 8px; }
+.nav-btn { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--r); font-size: 14px; font-weight: 500; color: var(--text-2); background: none; border: none; cursor: pointer; width: 100%; text-align: left; transition: all var(--transition); }
+.nav-btn:hover { background: var(--bg); color: var(--text); }
+.nav-btn.active { background: var(--accent-light); color: var(--accent); font-weight: 600; }
+.nav-icon { width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.nav-icon svg { width: 18px; height: 18px; stroke-width: 2; }
+.nav-badge { margin-left: auto; background: var(--border); color: var(--text-2); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 20px; font-family: var(--mono); }
+.nav-btn.active .nav-badge { background: rgba(37,99,235,0.15); color: var(--accent); }
+
+.sidebar-footer { padding: 16px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; background: var(--surface-hover); }
+.sidebar-footer-bottom { display: flex; align-items: center; justify-content: center; margin-top: 4px; }
+
+.btn-import { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; background: var(--accent); color: white; font-size: 13px; font-weight: 600; padding: 10px 16px; border-radius: var(--r); cursor: pointer; border: none; transition: background var(--transition); box-shadow: var(--shadow-sm); }
+.btn-import:hover { background: var(--accent-hover); box-shadow: var(--shadow); }
+.btn-import svg { width: 14px; height: 14px; fill: white; }
+
+/* ── NOUVEAU BOUTON SYNCHRONISER ── */
+.btn-refresh { 
+  display: inline-flex; 
+  align-items: center; 
+  justify-content: center; 
+  gap: 8px; 
+  width: 100%; /* Prend toute la largeur comme le bouton Import */
+  background: var(--surface); 
+  color: var(--text-2); 
+  font-size: 13px; 
+  font-weight: 600; 
+  padding: 10px 16px; 
+  border-radius: var(--r); 
+  cursor: pointer; 
+  border: 1px solid var(--border); 
+  box-shadow: var(--shadow-sm);
+  transition: all var(--transition); 
+}
+
+/* Effet au survol : fond bleuté discret et texte en accent */
+.btn-refresh:hover { 
+  background: var(--accent-light); 
+  color: var(--accent); 
+  border-color: var(--accent-light); 
+  box-shadow: var(--shadow);
+}
+
+.btn-refresh svg { 
+  width: 15px; 
+  height: 15px; 
+  flex-shrink: 0; 
+  transition: transform 0.3s ease;
+}
+
+/* ── NOUVELLES ANIMATIONS ── */
+@keyframes smoothSpin { 
+  0% { transform: rotate(0deg); } 
+  100% { transform: rotate(360deg); } 
+}
+
+@keyframes pulseSync {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+/* État "En cours de synchronisation" */
+.btn-refresh.spinning { 
+  background: var(--accent-light); 
+  color: var(--accent); 
+  border-color: var(--accent-light);
+  pointer-events: none; /* Empêche le clic multiple */
+  animation: pulseSync 1.5s ease-in-out infinite; /* Respiration du bouton */
+}
+
+/* Rotation avec "cubic-bezier" (accélère et ralentit) au lieu de "linear" */
+.btn-refresh.spinning .refresh-icon { 
+  animation: smoothSpin 1s cubic-bezier(0.4, 0, 0.2, 1) infinite; 
+}
+
+/* ═══ MAIN & TOPBAR ═════════════════════════════════════════════ */
+main { flex: 1; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+.topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 32px; display: flex; align-items: center; justify-content: space-between; height: 64px; flex-shrink: 0; z-index: 5; box-shadow: var(--shadow-sm); }
+.topbar-left { display: flex; align-items: center; gap: 16px; }
+.page-title { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; color: var(--text); }
+.page-sub { font-size: 13px; color: var(--text-3); border-left: 1px solid var(--border); padding-left: 16px; }
+.sync-indicator { display: flex; align-items: center; gap: 8px; font-size: 12px; font-family: var(--mono); color: var(--text-3); font-weight: 500; }
+.sync-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-3); transition: background 0.3s; }
+.sync-dot.ok { background: var(--c-p6); box-shadow: 0 0 8px rgba(16, 185, 129, 0.4); }
+.sync-dot.loading { background: var(--c-p3); animation: pulse 1s infinite; }
+.sync-dot.error { background: var(--c-p0); }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+.page-content { flex: 1; overflow-y: auto; padding: 32px; scroll-behavior: smooth; }
+.view { display: none; animation: fadeIn 0.3s ease; }
+.view.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ═══ TOOLBAR & INPUTS ══════════════════════════════════════════ */
+.toolbar { display: flex; gap: 12px; margin-bottom: 24px; align-items: center; flex-wrap: wrap; background: var(--surface); padding: 12px 16px; border-radius: var(--r-lg); box-shadow: var(--shadow-sm); border: 1px solid var(--border); }
+.search-wrap { position: relative; flex: 1; min-width: 260px; }
+.search-wrap svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; stroke: var(--text-3); pointer-events: none; }
+.search-input { width: 100%; padding: 10px 12px 10px 36px; background: var(--bg); border: 1px solid transparent; border-radius: var(--r); font-size: 14px; font-family: 'Inter', sans-serif; color: var(--text); outline: none; transition: all var(--transition); }
+.search-input:focus { background: var(--surface); border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
+.search-input::placeholder { color: var(--text-3); }
+
+select.tb-select { padding: 10px 32px 10px 12px; background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%234b5563' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5l3 3 3-3'/%3E%3C/svg%3E") no-repeat right 12px center; border: 1px solid transparent; border-radius: var(--r); font-size: 13px; font-family: 'Inter', sans-serif; color: var(--text-2); outline: none; cursor: pointer; font-weight: 500; transition: all var(--transition); appearance: none; }
+select.tb-select:hover { border-color: var(--border-strong); }
+select.tb-select:focus { background-color: var(--surface); border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
+.results-count { font-size: 12px; color: var(--text-3); font-family: var(--mono); font-weight: 600; padding: 0 8px; }
+
+/* ═══ CARDS GRID ════════════════════════════════════════════════ */
+.cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 20px; }
+.crm-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 0; display: flex; flex-direction: column; transition: all var(--transition); box-shadow: var(--shadow-sm); overflow: hidden; position: relative; }
+.crm-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+
+
+
+/* Barre de couleur en haut de la card */
+.card-stripe-wrap {
+  height: 5px;
+  flex-shrink: 0;
+}
+.card-stripe { 
+  height: 100%; 
+  width: 100%;
+  background: var(--border); 
+}
+.card-stripe.prospect  { background: var(--text-3); }
+.card-stripe.phase-0  { background: var(--c-p0); }
+.card-stripe.phase-1  { background: var(--c-p1); }
+.card-stripe.phase-2  { background: var(--c-p2); }
+.card-stripe.phase-3  { background: var(--c-p3); }
+.card-stripe.phase-4  { background: var(--c-p4); }
+.card-stripe.phase-5  { background: var(--c-p5); }
+.card-stripe.phase-6  { background: var(--c-p6); }
+.card-stripe.phase-99 { background: var(--c-p99); }
+
+.card-body { padding: 20px; flex: 1; display: flex; flex-direction: column; gap: 12px; }
+.card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.card-head-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
+.card-avatar { width: 42px; height: 42px; border-radius: 12px; background: var(--accent-light); color: var(--accent); font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; letter-spacing: -0.02em; }
+.card-identity { flex: 1; min-width: 0; }
+.card-name { font-size: 15px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.01em; margin-bottom: 2px; }
+.card-spec { font-size: 12px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+
+.card-head-right { display: flex; gap: 6px; flex-shrink: 0; }
+.icon-btn { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: var(--r); border: 1px solid transparent; background: var(--bg); cursor: pointer; transition: all var(--transition); color: var(--text-2); }
+.icon-btn:hover { background: var(--surface-hover); border-color: var(--border-strong); color: var(--text); box-shadow: var(--shadow-sm); }
+.icon-btn.danger:hover { background: var(--bg-p0); border-color: #fca5a5; color: var(--c-p0); }
+.icon-btn svg { width: 16px; height: 16px; stroke-width: 2; }
+
+.card-contacts { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; padding: 12px; background: var(--bg); border-radius: var(--r); border: 1px solid var(--border); }
+.card-info-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-2); font-weight: 500; }
+.card-info-row svg { width: 14px; height: 14px; flex-shrink: 0; stroke: var(--text-3); }
+
+/* Le Menu Déroulant (Sélecteur de Phase) - Custom Dropdown stable */
+.phase-selector-wrap { position: relative; user-select: none; }
+.phase-select-btn { display: inline-flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-family: var(--mono); letter-spacing: 0.03em; font-weight: 700; cursor: pointer; border: 1px solid transparent; outline: none; transition: opacity 0.15s; background: var(--bg); white-space: nowrap; width: 185px; }
+.phase-select-btn span { flex-shrink: 0; }
+.phase-select-btn:hover { opacity: 0.8; }
+.phase-select-btn svg { width: 12px; height: 12px; flex-shrink: 0; stroke: currentColor; transition: transform 0.2s; }
+.phase-select-btn.open svg { transform: rotate(180deg); }
+.phase-dropdown { position: absolute; top: calc(100% + 4px); left: 0; min-width: 180px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r); box-shadow: var(--shadow-lg); z-index: 200; overflow: hidden; display: none; }
+.phase-dropdown.open { display: block; }
+.phase-option { display: flex; align-items: center; gap: 10px; padding: 9px 14px; font-size: 13px; font-weight: 600; cursor: pointer; transition: background 0.1s; color: var(--text-2); white-space: nowrap; }
+.phase-option:hover { background: var(--bg); }
+.phase-option.selected { color: var(--text); background: var(--accent-light); }
+.phase-option-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+/* Bouton Icône Protocole */
+.phase-protocol-btn { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; color: var(--accent); background: var(--accent-light); border: none; border-radius: 6px; cursor: pointer; text-decoration: none; transition: background 0.15s; flex-shrink: 0; }
+.phase-protocol-btn:hover { background: #dbeafe; }
+.phase-protocol-btn svg { width: 14px; height: 14px; stroke: currentColor; }
+
+/* Badges Statiques */
+.badges-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 4px; }
+.badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 6px; font-family: var(--mono); letter-spacing: 0.03em; white-space: nowrap; }
+.badge-site { background: var(--bg-p6); color: var(--c-p6); border: 1px solid #a7f3d0; }
+.badge-nosite { background: var(--bg-p0); color: var(--c-p0); border: 1px solid #fecaca; }
+
+/* Couleurs des statuts du Workflow */
+.badge-status { background: var(--bg); color: var(--text-2); border: 1px solid var(--border); }
+.badge-status-rejete { background: var(--bg-p0); color: var(--c-p0); border: 1px solid #fecaca; } /* Rouge */
+.badge-status-encours { background: var(--accent-light); color: var(--accent); border: 1px solid #bfdbfe; } /* Bleu */
+.badge-status-attente { background: var(--bg-p3); color: var(--c-p3); border: 1px solid #fde68a; } /* Orange */
+
+/* Badge Livré : Design Gold avec effet brillant */
+.badge-status-livre { 
+  background: linear-gradient(135deg, #fef3c7, #fef08a); 
+  color: #b45309; 
+  border: 1px solid #fde047; 
+  position: relative; 
+  overflow: hidden; 
+  text-shadow: 0 1px 0 rgba(255,255,255,0.5);
+  box-shadow: 0 2px 4px -1px rgba(253, 224, 71, 0.4);
+}
+/* Animation du reflet sur le badge Livré */
+.badge-status-livre::after {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%; width: 50%; height: 100%;
+  background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.8) 50%, rgba(255,255,255,0) 100%);
+  transform: skewX(-20deg);
+  animation: shine 3s infinite;
+}
+@keyframes shine {
+  0% { left: -100%; }
+  20% { left: 200%; }
+  100% { left: 200%; }
+}
+
+/* Barre gold scintillante pour les cards LIVRÉ */
+.card-stripe.phase-6 {
+  background: linear-gradient(90deg, #f59e0b, #fef08a, #d97706, #fef08a, #f59e0b);
+  background-size: 300% 100%;
+  animation: goldShimmer 3s ease-in-out infinite;
+}
+@keyframes goldShimmer {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+
+/* Toggle Maintenance */
+.toggle-maintenance {
+  display: none; /* Masqué par défaut */
+  align-items: center; gap: 6px;
+  font-size: 11px; font-weight: 700; font-family: var(--mono);
+  letter-spacing: 0.03em; cursor: pointer; user-select: none;
+  background: var(--bg); border: 1px solid var(--border-strong);
+  padding: 4px 10px; border-radius: 6px; color: var(--text-3);
+  transition: all 0.2s;
+  margin-left: auto; /* Pousse le bouton tout à droite */
+}
+.toggle-maintenance.show { display: inline-flex; } /* S'affiche uniquement en Phase 6 */
+
+.toggle-maintenance.on { background: #fef3c7; border-color: #fde047; color: #b45309; }
+.toggle-maintenance .toggle-dot {
+  width: 28px; height: 14px; border-radius: 7px;
+  background: var(--border-strong); position: relative; transition: background 0.2s;
+  flex-shrink: 0;
+}
+.toggle-maintenance.on .toggle-dot { background: #f59e0b; }
+.toggle-maintenance .toggle-dot::after {
+  content: ''; position: absolute; top: 2px; left: 2px;
+  width: 10px; height: 10px; border-radius: 50%;
+  background: white; transition: transform 0.2s;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+}
+.toggle-maintenance.on .toggle-dot::after { transform: translateX(14px); }
+
+.note-dot-wrap { position: relative; }
+.note-dot { position: absolute; top: -2px; right: -2px; width: 10px; height: 10px; border-radius: 50%; background: var(--c-p0); border: 2px solid var(--surface); pointer-events: none; }
+
+/* Pied de carte */
+.card-footer { 
+  border-top: 1px solid var(--border); 
+  padding: 16px 20px; 
+  display: flex; 
+  gap: 8px; 
+  background: var(--surface-hover); 
+  border-radius: 0 0 calc(var(--r-lg) - 1px) calc(var(--r-lg) - 1px); /* Modifié ici */
+}
+.btn-sm { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 14px; border-radius: var(--r); font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-2); transition: all var(--transition); white-space: nowrap; flex: 1; letter-spacing: 0.01em; box-shadow: var(--shadow-sm); }
+.btn-sm svg { width: 14px; height: 14px; }
+.btn-sm:hover { background: var(--bg); color: var(--text); border-color: var(--text-3); }
+.btn-sm.primary { background: var(--accent); border-color: var(--accent); color: white; }
+.btn-sm.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+/* ═══ VUE PROTOCOLE (SPA) - Design Premium ═════════════════════ */
+.protocol-container { max-width: 900px; margin: 0 auto; padding-bottom: 80px; display: flex; flex-direction: column; gap: 32px; }
+
+.protocol-intro { padding: 32px; background: linear-gradient(to right bottom, var(--surface), var(--bg)); border-radius: var(--r-lg); border: 1px solid var(--border); box-shadow: var(--shadow); position: relative; overflow: hidden; }
+.protocol-intro::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 6px;
+  height: 100%;
+  background: var(--accent);
+  border-radius: var(--r-lg) 0 0 var(--r-lg);
+}
+.protocol-intro h2 { font-size: 24px; color: var(--text); margin-bottom: 12px; letter-spacing: -0.02em; font-weight: 800; }
+.protocol-intro p { font-size: 15px; color: var(--text-2); line-height: 1.7; }
+
+.prot-phase { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 32px; scroll-margin-top: 32px; box-shadow: var(--shadow-sm); position: relative; transition: all var(--transition); overflow: hidden; }
+.prot-phase:hover { box-shadow: var(--shadow-lg); border-color: var(--border-strong); }
+
+.prot-phase::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  border-radius: var(--r-lg) 0 0 var(--r-lg);
+}
+.prot-phase.p-0::before { background: var(--c-p0); }
+.prot-phase.p-1::before { background: var(--c-p1); }
+.prot-phase.p-2::before { background: var(--c-p2); }
+.prot-phase.p-3::before { background: var(--c-p3); }
+.prot-phase.p-4::before { background: var(--c-p4); }
+.prot-phase.p-5::before { background: var(--c-p5); }
+.prot-phase.p-6::before { background: var(--c-p6); }
+.prot-phase.p-99::before{ background: var(--c-p99); }
+
+.prot-header { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 16px; }
+.prot-badge { font-family: var(--mono); font-size: 13px; font-weight: 800; padding: 6px 12px; border-radius: 8px; letter-spacing: 0.05em; text-transform: uppercase; }
+.prot-title { font-size: 20px; font-weight: 800; color: var(--text); letter-spacing: -0.01em; }
+
+.prot-section { margin-bottom: 24px; }
+.prot-section:last-child { margin-bottom: 0; }
+.prot-section h4 { font-size: 16px; color: var(--text); margin-bottom: 12px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.prot-section p { font-size: 15px; color: var(--text-2); line-height: 1.7; margin-bottom: 16px; }
+.prot-section ul { margin-left: 24px; margin-bottom: 16px; color: var(--text-2); font-size: 15px; line-height: 1.7; }
+.prot-section li { margin-bottom: 8px; padding-left: 8px; }
+.prot-section li strong { color: var(--text); font-weight: 700; }
+
+.prot-box { background: var(--bg); border: 1px solid var(--border); padding: 20px; border-radius: var(--r-lg); margin: 20px 0; font-size: 14px; line-height: 1.6; position: relative; }
+.prot-box strong { display: block; color: var(--text); margin-bottom: 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; font-family: var(--mono); font-weight: 800; }
+.prot-script { font-style: italic; background: #ffffff; border: 1px solid #e5e7eb; padding: 16px 20px; border-radius: var(--r); color: #374151; margin-top: 12px; font-size: 15px; line-height: 1.6; box-shadow: var(--shadow-sm); position: relative; }
+.prot-script::before { content: '💬 Script Exact'; display: inline-block; margin-bottom: 8px; background: #f3f4f6; font-size: 11px; font-weight: 800; font-family: var(--mono); padding: 4px 8px; border-radius: 4px; color: #4b5563; text-transform: uppercase; letter-spacing: 0.05em; }
+
+/* ═══ EMPTY STATE & MODALS ════════════════════════════════════ */
+.empty-state { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 80px 20px; color: var(--text-3); text-align: center; gap: 12px; background: var(--surface); border: 1px dashed var(--border-strong); border-radius: var(--r-lg); }
+.empty-state svg { width: 48px; height: 48px; stroke: var(--border-strong); margin-bottom: 8px; }
+.empty-state strong { font-size: 16px; color: var(--text); font-weight: 700; }
+
+/* État de chargement (Loading) */
+.loading-state { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 100px 20px; text-align: center; gap: 16px; animation: fadeIn 0.4s ease; }
+.loading-spinner { width: 42px; height: 42px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: smoothSpin 1s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+.loading-state strong { font-size: 15px; color: var(--text); font-weight: 600; letter-spacing: -0.01em; animation: pulseSync 1.5s infinite; }
+
+.modal-overlay { position: fixed; inset: 0; background: rgba(17, 24, 39, 0.6); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal { background: var(--surface); border-radius: 16px; padding: 32px; width: 100%; max-width: 460px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); transform: scale(0.96) translateY(10px); transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1); position: relative; }
+.modal-overlay.open .modal { transform: scale(1) translateY(0); }
+.modal-close-btn { position: absolute; top: 16px; right: 16px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border: none; background: var(--bg); border-radius: var(--r); cursor: pointer; color: var(--text-3); transition: all var(--transition); font-size: 18px; line-height: 1; }
+.modal-close-btn:hover { background: var(--border); color: var(--text); }
+.modal-header { margin-bottom: 24px; padding-right: 32px; }
+.modal-title { font-size: 20px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; margin-bottom: 8px; }
+.modal-desc { font-size: 14px; color: var(--text-2); line-height: 1.6; }
+.modal-name-hl { font-weight: 700; color: var(--text); background: var(--bg); padding: 2px 6px; border-radius: 4px; }
+.modal-textarea { width: 100%; padding: 12px 16px; background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--r); font-size: 14px; font-family: 'Inter', sans-serif; resize: vertical; min-height: 100px; outline: none; margin-bottom: 24px; margin-top: 16px; transition: all 0.2s; }
+.modal-textarea:focus { background: var(--surface); border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
+.modal-actions { display: flex; gap: 12px; align-items: center; justify-content: flex-end; }
+.modal-btn { padding: 10px 20px; border-radius: var(--r); font-size: 14px; font-weight: 600; cursor: pointer; border: 1px solid transparent; transition: all var(--transition); font-family: 'Inter', sans-serif; box-shadow: var(--shadow-sm); }
+.modal-btn.cancel { background: var(--surface); color: var(--text-2); border-color: var(--border-strong); }
+.modal-btn.cancel:hover { background: var(--bg); color: var(--text); }
+.modal-btn.primary { background: var(--accent); color: white; }
+.modal-btn.primary:hover { background: var(--accent-hover); }
+.modal-btn.danger { background: var(--c-p0); color: white; }
+.modal-btn.danger:hover { background: #dc2626; }
+.modal-btn.ghost-danger { background: var(--bg-p0); color: var(--c-p0); border-color: #fca5a5; margin-right: auto; box-shadow: none; }
+
+.toast { position: fixed; bottom: 32px; right: 32px; z-index: 2000; background: #111827; color: white; font-size: 14px; font-weight: 500; padding: 14px 20px; border-radius: var(--r-lg); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.3); transform: translateY(100px); opacity: 0; transition: all 0.4s cubic-bezier(0.34, 1.5, 0.64, 1); pointer-events: none; display: flex; align-items: center; gap: 12px; }
+.toast.show { transform: translateY(0); opacity: 1; }
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-3); }
+.btn-sm.disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  pointer-events: none;
+  background: var(--surface);
+  color: var(--text-3);
+  border-color: var(--border);
+  text-decoration: line-through;
+}
+/* ── COMPTEUR PHASE 5 & CALENDRIER ── */
+.timer-badge { background: var(--bg); color: var(--text-2); border: 1px solid var(--border-strong); transition: all 0.3s; width: 70px; padding: 4px 6px; justify-content: center; } /* Plus petit */
+.timer-badge.urgent { color: var(--c-p0); border-color: var(--c-p0); background: var(--bg-p0); }
+.timer-badge.negative { color: white; border-color: var(--c-p0); background: var(--c-p0); font-weight: 800; }
+.timer-badge.blink { animation: blinkUrgent 1s infinite; }
+
+@keyframes blinkUrgent { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.85; transform: scale(1.05); } }
+
+.badge-calendar { background: var(--surface); color: var(--text-2); border: 1px solid var(--border-strong); width: 30px; justify-content: center; padding: 4px 0; cursor: help; } /* Devenu un bouton carré */
+
+/* Phase Option Désactivée */
+.phase-option.disabled { opacity: 0.4; pointer-events: none; filter: grayscale(1); }
+
+/* Nouvelle Phase Annulation (88) */
+:root { --c-p88: #6b7280; --bg-p88: #f3f4f6; }
+.card-stripe.phase-88 { background: var(--c-p88); }
+.badge-status-annule { background: var(--bg-p88); color: var(--c-p88); border: 1px solid #d1d5db; }
+
+.badge-calendar { background: var(--surface); color: var(--text-2); border: 1px solid var(--border-strong); }
+/* ── EFFETS VISUELS CARTES ANNULÉES & REJETÉES ── */
+.crm-card.card-canceled {
+  filter: grayscale(1);
+  opacity: 0.65;
+}
+.crm-card.card-canceled:hover {
+  filter: grayscale(0.8);
+  opacity: 0.9;
+}
+
+.crm-card.card-rejected {
+  background-color: #fef2f2;
+  border-color: #fca5a5;
+}
+.crm-card.card-rejected .card-contacts,
+.crm-card.card-rejected .phase-select-btn {
+  background-color: #fee2e2;
+  border-color: #fca5a5;
+}
+.crm-card.card-rejected .card-footer {
+  background-color: #fee2e2;
+  border-top-color: #fca5a5;
+}
+.crm-card.card-rejected .icon-btn {
+  background-color: #fee2e2;
+  border-color: transparent;
+}
+.crm-card.card-rejected .icon-btn:hover {
+  background-color: #fca5a5;
+  color: #7f1d1d;
+}
+</style>
+</head>
+<body>
+
+<aside>
+  <div class="logo">
+    <div class="logo-mark"><svg viewBox="0 0 16 16"><path d="M2 3h12v2H2V3zm0 4h8v2H2V7zm0 4h10v2H2v-2z"/></svg></div>
+    <div class="logo-text"><strong>Parastudio</strong><span>CRM v2.2</span></div>
+  </div>
+  <nav>
+    <span class="nav-section-label">Pipeline</span>
+    <button class="nav-btn active" id="btn-prospects" onclick="switchTab('prospects')">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg></span>
+      Prospection <span class="nav-badge" id="badge-prospects">0</span>
+    </button>
+    <button class="nav-btn" id="btn-workflow" onclick="switchTab('workflow')">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
+      Workflow actif <span class="nav-badge" id="badge-workflow">0</span>
+    </button>
+    
+    <!-- NOUVEAU BOUTON ARCHIVES -->
+    <button class="nav-btn" id="btn-archives" onclick="switchTab('archives')">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg></span>
+      Archives <span class="nav-badge" id="badge-archives">0</span>
+    </button>
+    
+    <span class="nav-section-label">Outils</span>
+    <button class="nav-btn" id="btn-territoire" onclick="switchTab('territoire')">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0"/><path d="M12 3c-2.5 3-4 5.5-4 9s1.5 6 4 9"/><path d="M12 3c2.5 3 4 5.5 4 9s-1.5 6-4 9"/><path d="M3 12h18"/></svg></span>
+      Territoire
+    </button>
+    <span class="nav-section-label">Ressources</span>
+    <button class="nav-btn" id="btn-protocol" onclick="switchTab('protocol')">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+      Playbook Vente
+    </button>
+  </nav>
+  <div class="sidebar-footer">
+    <label class="btn-import" id="import-label">
+      <svg viewBox="0 0 14 14"><path d="M7 1v7M4 5l3 3 3-3M2 10v1a1 1 0 001 1h8a1 1 0 001-1v-1"/></svg> Importer CSV
+      <input type="file" id="csvInput" accept=".csv" style="display:none" onchange="importCSV(event)">
+    </label>
+    <div class="sidebar-footer-bottom" style="display:flex;flex-direction:column;gap:8px;width:100%">
+      <button class="btn-refresh" id="btn-dedup" onclick="doDeduplicate()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;flex-shrink:0"><path d="M3 6h18M3 12h12M3 18h8"/><circle cx="19" cy="18" r="3"/><path d="M19 15v6M16 18h6"/></svg> Supprimer doublons
+      </button>
+      <button class="btn-refresh" id="btn-refresh" onclick="doRefresh()">
+        <svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg> Synchroniser
+      </button>
+    </div>
+  </div>
+</aside>
+
+<main>
+  <div class="topbar">
+    <div class="topbar-left">
+      <span class="page-title" id="topbar-title">Prospection</span>
+      <span class="page-sub" id="topbar-sub">Base de données prospects</span>
+    </div>
+    <div class="sync-indicator"><div class="sync-dot" id="sync-dot"></div><span id="sync-label">Chargement…</span></div>
+  </div>
+
+  <div class="page-content" id="scroll-area">
+
+    <!-- VUE : TERRITOIRE -->
+<div class="view" id="view-territoire">
+  <div class="toolbar">
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input class="search-input" id="terr-search" placeholder="Filtrer par ville, nom…" oninput="renderTerritoire()">
+    </div>
+    <select class="tb-select" id="terr-filter" onchange="renderTerritoire()">
+      <option value="all">Tous</option>
+      <option value="prospect">Prospects</option>
+      <option value="workflow">Workflow</option>
+    </select>
+    <span class="results-count" id="terr-count"></span>
+  </div>
+  <div style="position:relative;border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--border);height:calc(100vh - 320px);background:var(--surface)">
+    <div id="terr-leaflet-map" style="width:100%;height:100%"></div>
+    <!-- Panneau latéral flottant -->
+    <div id="terr-panel" style="position:absolute;top:12px;right:12px;width:300px;max-height:490px;overflow-y:auto;background:white;border-radius:var(--r-lg);box-shadow:0 4px 24px rgba(0,0,0,.13);border:1px solid var(--border);z-index:1000;display:none;padding:16px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <div style="font-size:12px;font-weight:700;color:var(--text-3);font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em" id="terr-panel-title">Zone</div>
+        <button onclick="closeTerrPanel()" style="background:none;border:none;cursor:pointer;color:var(--text-3);font-size:16px;line-height:1;padding:2px 6px;border-radius:4px" title="Fermer">✕</button>
+      </div>
+      <div id="terr-panel-body" style="font-size:13px;color:var(--text-2)"></div>
+    </div>
+  </div>
+  <div style="margin-top:16px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px" id="terr-stats"></div>
+</div>
+    
+    <!-- VUE 1 : PROSPECTS -->
+    <div class="view active" id="view-prospects">
+      <div class="toolbar">
+        <div class="search-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input type="text" class="search-input" id="search-prospects" placeholder="Rechercher nom, email, spécialité…" oninput="renderProspects()"></div>
+        <select class="tb-select" id="filter-site" onchange="renderProspects()"><option value="">Tous les sites</option><option value="1">Avec site</option><option value="0">Sans site</option></select>
+        <select class="tb-select" id="filter-status-p" onchange="renderProspects()"><option value="">Tous statuts</option><option value="À CONTACTER">À contacter</option><option value="CONTACTÉ">Contacté</option><option value="EN ATTENTE">En attente</option></select>
+        <select class="tb-select" id="sort-prospects" onchange="renderProspects()"><option value="nom-asc">Nom A→Z</option><option value="nom-desc">Nom Z→A</option><option value="ville-asc">Ville A→Z</option><option value="spec-asc">Spécialité A→Z</option></select>
+        <span class="results-count" id="count-prospects"></span>
+      </div>
+      <div class="cards-grid" id="prospects-grid"></div>
+    </div>
+
+    <!-- VUE 2 : WORKFLOW -->
+    <div class="view" id="view-workflow">
+      <div class="toolbar">
+        <div class="search-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input type="text" class="search-input" id="search-workflow" placeholder="Rechercher un projet actif…" oninput="renderWorkflow()"></div>
+        <select class="tb-select" id="filter-wf-status" onchange="renderWorkflow()">
+          <option value="">Tous les statuts</option>
+          <option value="0">Rejeté (Phase 0)</option>
+          <option value="encours">En cours (Phase 1 à 5)</option>
+          <option value="livre">Livré (Phase 6)</option>
+        </select>
+        <select class="tb-select" id="sort-workflow" onchange="renderWorkflow()"><option value="phase-desc">Phase (Décroissant)</option><option value="phase-asc">Phase (Croissant)</option><option value="nom-asc">Nom A→Z</option></select>
+        <span class="results-count" id="count-workflow"></span>
+      </div>
+      <div class="cards-grid" id="workflow-container"></div>
+    </div>
+
+    <!-- VUE 4 : ARCHIVES -->
+    <div class="view" id="view-archives">
+      <div class="toolbar">
+        <div class="search-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input type="text" class="search-input" id="search-archives" placeholder="Rechercher une archive..." oninput="renderArchives()"></div>
+        <span class="results-count" id="count-archives"></span>
+      </div>
+      <div class="cards-grid" id="archives-container"></div>
+    </div>
+
+    <!-- VUE 3 : PROTOCOLE (SPA) -->
+    <div class="view" id="view-protocol">
+      <div class="protocol-container">
+        
+        <div class="protocol-intro">
+          <h2>Playbook Commercial Paramédical</h2>
+          <p>La cible paramédicale (médecins, kinés, ostéos) n'achète pas un "site internet", elle achète du <strong>temps</strong>, de l'<strong>autorité</strong> et du <strong>tri patient</strong>. Ta posture doit être celle de l'Architecte Expert : tu diagnostiques, tu prescris une solution (le 14 jours chrono), tu contrôles l'échange. <strong>Ne justifie jamais ton prix, justifie la valeur de leur temps.</strong></p>
+        </div>
+
+        <!-- Phase 0 -->
+        <div class="prot-phase p-0" id="phase-0">
+          <div class="prot-header">
+            <span class="prot-badge" style="background: var(--bg-p0); color: var(--c-p0);">PHASE 0</span>
+            <div class="prot-title">Le Rejet ou Dossier Perdu</div>
+          </div>
+          <div class="prot-section">
+            <h4>Objectif : Clôturer proprement pour garder la porte ouverte l'année suivante.</h4>
+            <p>Si le prospect refuse catégoriquement (budget, timing, ou choisit une agence concurrente), le but n'est pas de forcer, mais de laisser une dernière impression de professionnalisme absolu.</p>
+            <ul>
+              <li><strong>Renseigne le CRM :</strong> Utilise le bouton "Note" sur sa carte pour indiquer la raison exacte du refus (ex: "Trop cher, a pris un freelance sur Malt").</li>
+              <li><strong>Passe-le en Phase 0 :</strong> Cela nettoiera ton workflow visuel.</li>
+            </ul>
+            <div class="prot-box" style="border-left-color: var(--c-p0)">
+              <strong>Le mot de la fin (Courtoisie Stratégique)</strong>
+              <div class="prot-script">"Je comprends tout à fait Dr. [Nom]. Le timing est essentiel pour ce type de projet. Je clôture votre dossier de mon côté pour que vous ne soyez plus sollicité. Votre temps au cabinet est précieux, je reste à votre entière disposition si la dynamique évolue l'année prochaine. Excellente continuation."</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Phase 1 -->
+        <div class="prot-phase p-1" id="phase-1">
+          <div class="prot-header">
+            <span class="prot-badge" style="background: var(--bg-p1); color: var(--c-p1);">PHASE 1</span>
+            <div class="prot-title">Le Cadrage (Premier Contact)</div>
+          </div>
+          <div class="prot-section">
+            <h4>Objectif : Susciter l'autorité et verrouiller le timing d'un appel.</h4>
+            <p>Le prospect montre un signe d'intérêt suite à ta prospection. Le but n'est SURTOUT PAS de détailler les prix ou la technique par mail. Le but est de l'amener sur un appel diagnostic de 15 minutes.</p>
+            <ul>
+              <li><strong>Sémantique :</strong> Utilise les mots "Architecture Numérique", "Empreinte digitale", "Espace patient". Banni les mots "Site web" ou "Création de page".</li>
+              <li><strong>Rareté :</strong> Instaure immédiatement la notion de "créneau de production limité".</li>
+            </ul>
+            <div class="prot-box" style="border-left-color: var(--c-p1)">
+              <strong>Gestion du Sceptique (Propriété & Prix)</strong>
+              <div class="prot-script">"Je comprends vos interrogations. Étant spécialisé exclusivement dans le paramédical, je sais que la propriété totale et l'autonomie sont cruciales pour un cabinet. C'est pour cela que nous créons des architectures où vous êtes 100% propriétaire, sans abonnement caché. Un simple échange de 15 min nous permettra de voir si le format correspond à votre fonctionnement, sans aucun engagement."</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Phase 2 -->
+        <div class="prot-phase p-2" id="phase-2">
+          <div class="prot-header">
+            <span class="prot-badge" style="background: var(--bg-p2); color: var(--c-p2);">PHASE 2</span>
+            <div class="prot-title">La Prise de Rendez-vous</div>
+          </div>
+          <div class="prot-section">
+            <h4>Objectif : Engager le prospect avant même l'appel pour éviter les "No-shows".</h4>
+            <p>Il a accepté l'appel. Tu dois maintenant le "verrouiller" psychologiquement pour qu'il prenne ce rendez-vous au sérieux.</p>
+            <div class="prot-box" style="border-left-color: var(--c-p2)">
+              <strong>Le Mail de Confirmation (Authority Building)</strong>
+              <div class="prot-script">"Parfait. D'ici notre échange ce jeudi à 14h, je vais analyser l'empreinte numérique actuelle de votre cabinet pour que nos 15 minutes soient les plus rentables possibles pour vous. Je vous joins le lien Google Meet. À jeudi."</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Phase 3 -->
+        <div class="prot-phase p-3" id="phase-3">
+          <div class="prot-header">
+            <span class="prot-badge" style="background: var(--bg-p3); color: var(--c-p3);">PHASE 3</span>
+            <div class="prot-title">L'Appel Diagnostic (15 minutes chrono)</div>
+          </div>
+          <div class="prot-section">
+            <h4>Objectif : Transformer l'intérêt en contrat via un diagnostic expert.</h4>
+            <p>Structure chronométrée de l'appel pour imposer ton rythme :</p>
+            <ul>
+              <li><strong>0 - 2 min (L'Ouverture) :</strong> "Bonjour, le but de ces 15 minutes est double : comprendre l'ADN de votre cabinet, et figer ensemble le périmètre technique."</li>
+              <li><strong>2 - 8 min (Diagnostic) :</strong> "Aujourd'hui, l'agenda Doctolib suffit-il ou voulez-vous rassurer une nouvelle typologie de patients ? Perdez-vous du temps au téléphone pour des questions récurrentes ?"</li>
+              <li><strong>8 - 12 min (La Prescription) :</strong> Présente ta solution. Validation du format One-page. Approche visuelle sobre (Noir & Blanc, élégant). Mentionne l'intégration Doctolib.</li>
+              <li><strong>12 - 15 min (Le Closing) :</strong> "Je vous envoie le récapitulatif technique et le devis d'ici 2h. Une fois l'acompte validé, mon chrono de production de 14 jours démarre."</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Phase 4 -->
+        <div class="prot-phase p-4" id="phase-4">
+          <div class="prot-header">
+            <span class="prot-badge" style="background: var(--bg-p4); color: var(--c-p4);">PHASE 4</span>
+            <div class="prot-title">Contractualisation & Onboarding</div>
+          </div>
+          <div class="prot-section">
+            <h4>Objectif : Sécuriser les fonds et la matière première.</h4>
+            <p>Envoi du <strong>Pack de Bienvenue</strong> immédiatement après l'appel.</p>
+            <ul>
+              <li>Facture d'acompte envoyée.</li>
+              <li><strong>Règle d'Or :</strong> Le projet ne passe en Phase 5 QUE lorsque l'acompte est encaissé ET que le client a fourni (Numéro RPPS/Adeli, Photos HD, accès NDD).</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Phase 5 -->
+        <div class="prot-phase p-5" id="phase-5">
+          <div class="prot-header">
+            <span class="prot-badge" style="background: var(--bg-p5); color: var(--c-p5);">PHASE 5</span>
+            <div class="prot-title">Production & Développement (Le Sprint 14 Jours)</div>
+          </div>
+          <div class="prot-section">
+            <h4>Objectif : Délivrer la promesse technique sans friction.</h4>
+            <ul>
+              <li><strong>J1 : Kick-off interne.</strong> Création du dossier Drive (ajoute le lien dans le CRM).</li>
+              <li><strong>J2 - J5 : Conception.</strong> Structure, design N&B, copywriting paramédical.</li>
+              <li><strong>J7 : Point de Pivot.</strong> Envoi d'une V1 partielle pour valider la Direction Artistique. <em>"Après ce 'Oui', la structure est verrouillée."</em></li>
+              <li><strong>J8 - J12 : Finitions techniques.</strong> SEO, boutons d'appels à l'action (Doctolib), Responsive.</li>
+              <li><strong>J13 : Recette.</strong> Tests de vitesse, vérification RGPD et mentions légales santé.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Phase 6 -->
+        <div class="prot-phase p-6" id="phase-6">
+          <div class="prot-header">
+            <span class="prot-badge" style="background: var(--bg-p6); color: var(--c-p6);">PHASE 6</span>
+            <div class="prot-title">Livraison, Facturation & Passation</div>
+          </div>
+          <div class="prot-section">
+            <h4>Objectif : Encaisser le solde et transformer le client en ambassadeur.</h4>
+            <ul>
+              <li><strong>Appel de remise des clés (15 min) :</strong> Fierté du travail accompli, preuve d'autonomie pour lui.</li>
+              <li><strong>Facture de solde :</strong> Envoi des 70% restants. Les codes administrateurs finaux peuvent être conditionnés au paiement.</li>
+              <li><strong>Post-Livraison (J+30) :</strong> Relance de courtoisie. Demander un avis (Trustpilot/Google). Poser la question clé : <em>"Avez-vous des confrères qui modernisent leur cabinet actuellement ?"</em></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Phase 99 : Relance -->
+        <div class="prot-phase p-99" id="phase-99">
+          <div class="prot-header">
+            <span class="prot-badge" style="background: var(--bg-p99); color: var(--c-p99);">PHASE RELANCE (P99)</span>
+            <div class="prot-title">Le Ghosting & L'Art de la Relance</div>
+          </div>
+          <div class="prot-section">
+            <h4>Objectif : Forcer un "Oui" ou un "Non" pour libérer la charge mentale.</h4>
+            <p>Un prospect en Phase 1 ou 4 arrête soudainement de répondre. N'utilise pas l'accusation ("vous ne m'avez pas répondu"), utilise la rareté et la protection de son temps.</p>
+            
+            <div class="prot-box" style="border-left-color: var(--c-p99)">
+              <strong>Silence après l'envoi du Devis (Phase 4)</strong>
+              <div class="prot-script">"Bonjour Dr. [Nom], je me permets de revenir vers vous car plusieurs demandes de confrères sont arrivées pour les créneaux de production de la semaine prochaine. Je souhaiterais vous confirmer le vôtre. Tenez-moi informé d'ici ce soir si nous bloquons les 14 jours pour vous."</div>
+            </div>
+
+            <div class="prot-box" style="border-left-color: var(--c-p99)">
+              <strong>Silence après un premier contact (Phase 1)</strong>
+              <div class="prot-script">"Bonjour Dr. [Nom], je m'assure simplement que mon précédent mail contenant mon analyse de votre cabinet ne s'est pas glissé dans vos indésirables. Je ferme la session de nouveaux dossiers ce vendredi, faites-moi signe si le sujet est toujours d'actualité."</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Modals -->
+<div class="modal-overlay" id="modal-delete"><div class="modal"><button class="modal-close-btn" onclick="closeModal('modal-delete')">✕</button><div class="modal-header"><div class="modal-title">Supprimer ?</div><div class="modal-desc" id="modal-delete-desc"></div></div><div class="modal-actions"><button class="modal-btn cancel" onclick="closeModal('modal-delete')">Annuler</button><button class="modal-btn danger" id="modal-delete-confirm">Supprimer</button></div></div></div>
+<div class="modal-overlay" id="modal-promote"><div class="modal"><button class="modal-close-btn" onclick="closeModal('modal-promote')">✕</button><div class="modal-header"><div class="modal-title">Activer le projet ?</div><div class="modal-desc" id="modal-promote-desc"></div></div><div class="modal-actions"><button class="modal-btn cancel" onclick="closeModal('modal-promote')">Annuler</button><button class="modal-btn primary" id="modal-promote-confirm">Activer</button></div></div></div>
+<div class="modal-overlay" id="modal-note"><div class="modal"><button class="modal-close-btn" onclick="closeModal('modal-note')">✕</button><div class="modal-header"><div class="modal-title" id="modal-note-title">Note</div><div class="modal-desc" id="modal-note-desc"></div></div><textarea class="modal-textarea" id="modal-note-input" placeholder="Détails, objections, infos cabinet..."></textarea><div class="modal-actions"><button class="modal-btn cancel" onclick="closeModal('modal-note')">Annuler</button><button class="modal-btn primary" id="modal-note-confirm">Enregistrer</button></div></div></div>
+<div class="modal-overlay" id="modal-drive"><div class="modal"><button class="modal-close-btn" onclick="closeModal('modal-drive')">✕</button><div class="modal-header"><div class="modal-title" id="modal-drive-title">Drive Client</div><div class="modal-desc" id="modal-drive-desc"></div></div><input type="text" class="modal-textarea" id="modal-drive-input" placeholder="https://drive.google.com/..." style="height:48px; min-height:48px;"><div class="modal-actions"><button class="modal-btn cancel" onclick="closeModal('modal-drive')">Annuler</button><button class="modal-btn primary" id="modal-drive-confirm">Enregistrer</button></div></div></div>
+<!-- MODAL DEDUPLICATE RESULT -->
+<div class="modal-overlay" id="modal-dedup">
+  <div class="modal">
+    <button class="modal-close-btn" onclick="closeModal('modal-dedup')">✕</button>
+    <div class="modal-header">
+      <div class="modal-title">Déduplication terminée</div>
+      <div class="modal-desc" id="modal-dedup-desc"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-btn primary" onclick="closeModal('modal-dedup')">OK</button>
+    </div>
+  </div>
+</div>
+<!-- Modal Dynamique de Changement de Phase -->
+<div class="modal-overlay" id="modal-confirm-phase">
+  <div class="modal">
+    <button class="modal-close-btn" onclick="cancelPendingPhase()">✕</button>
+    <div class="modal-header">
+      <div class="modal-title" id="confirm-phase-title">Changer de phase ?</div>
+      <div class="modal-desc" id="confirm-phase-desc">Voulez-vous vraiment passer à cette phase ?</div>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-btn cancel" onclick="cancelPendingPhase()">Annuler</button>
+      <button class="modal-btn primary" id="confirm-phase-btn" onclick="confirmPendingPhase()">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Reset Projet -->
+<div class="modal-overlay" id="modal-reset">
+  <div class="modal">
+    <button class="modal-close-btn" onclick="closeModal('modal-reset')">✕</button>
+    <div class="modal-header">
+      <div class="modal-title">Réinitialiser le projet ?</div>
+      <div class="modal-desc" id="modal-reset-desc"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-btn cancel" onclick="closeModal('modal-reset')">Annuler</button>
+      <button class="modal-btn danger" id="modal-reset-confirm">Réinitialiser</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Archiver Projet -->
+<div class="modal-overlay" id="modal-archive">
+  <div class="modal">
+    <button class="modal-close-btn" onclick="closeModal('modal-archive')">✕</button>
+    <div class="modal-header">
+      <div class="modal-title">Archiver le projet ?</div>
+      <div class="modal-desc" id="modal-archive-desc"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-btn cancel" onclick="closeModal('modal-archive')">Annuler</button>
+      <button class="modal-btn primary" id="modal-archive-confirm">Archiver</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"><span class="toast-icon" id="toast-icon"></span><span id="toast-msg"></span></div>
+
+<script>
+  // ── CONFIGURATION DU COMPTEUR PHASE 5 ──
+const TIMER_UNIT = 'jours'; // <-- MODIFIÉ ICI
+const TIMER_DURATION_MS = TIMER_UNIT === 'sec' ? 14 * 1000 : 14 * 24 * 60 * 60 * 1000;
+const TIMER_WARNING_MS = TIMER_UNIT === 'sec' ? 2 * 1000 : 2 * 24 * 60 * 60 * 1000;
+// ── TERRITOIRE — CARTE LEAFLET ─────────────────────────────────────────
+
+// Mapping ville (lowercase) → coordonnées GPS {lat, lng, dep}
+const CITY_COORDS = {
+  'paris':           {lat:48.8566, lng:2.3522,  dep:'75'},
+  'marseille':       {lat:43.2965, lng:5.3698,  dep:'13'},
+  'lyon':            {lat:45.7640, lng:4.8357,  dep:'69'},
+  'toulouse':        {lat:43.6047, lng:1.4442,  dep:'31'},
+  'nice':            {lat:43.7102, lng:7.2620,  dep:'06'},
+  'nantes':          {lat:47.2184, lng:-1.5536, dep:'44'},
+  'montpellier':     {lat:43.6108, lng:3.8767,  dep:'34'},
+  'strasbourg':      {lat:48.5734, lng:7.7521,  dep:'67'},
+  'bordeaux':        {lat:44.8378, lng:-0.5792, dep:'33'},
+  'lille':           {lat:50.6292, lng:3.0573,  dep:'59'},
+  'rennes':          {lat:48.1173, lng:-1.6778, dep:'35'},
+  'reims':           {lat:49.2583, lng:4.0317,  dep:'51'},
+  'le havre':        {lat:49.4944, lng:0.1079,  dep:'76'},
+  'saint-etienne':   {lat:45.4397, lng:4.3872,  dep:'42'},
+  'saint-étienne':   {lat:45.4397, lng:4.3872,  dep:'42'},
+  'toulon':          {lat:43.1242, lng:5.9280,  dep:'83'},
+  'grenoble':        {lat:45.1885, lng:5.7245,  dep:'38'},
+  'dijon':           {lat:47.3220, lng:5.0415,  dep:'21'},
+  'angers':          {lat:47.4784, lng:-0.5632, dep:'49'},
+  'nîmes':           {lat:43.8367, lng:4.3601,  dep:'30'},
+  'nimes':           {lat:43.8367, lng:4.3601,  dep:'30'},
+  'villeurbanne':    {lat:45.7676, lng:4.8796,  dep:'69'},
+  'clermont-ferrand':{lat:45.7772, lng:3.0870,  dep:'63'},
+  'clermont':        {lat:45.7772, lng:3.0870,  dep:'63'},
+  'aix-en-provence': {lat:43.5297, lng:5.4474,  dep:'13'},
+  'brest':           {lat:48.3905, lng:-4.4860, dep:'29'},
+  'limoges':         {lat:45.8336, lng:1.2611,  dep:'87'},
+  'tours':           {lat:47.3941, lng:0.6848,  dep:'37'},
+  'amiens':          {lat:49.8942, lng:2.2957,  dep:'80'},
+  'perpignan':       {lat:42.6986, lng:2.8956,  dep:'66'},
+  'metz':            {lat:49.1193, lng:6.1757,  dep:'57'},
+  'besançon':        {lat:47.2378, lng:6.0241,  dep:'25'},
+  'boulogne-billancourt':{lat:48.8350, lng:2.2400, dep:'92'},
+  'orléans':         {lat:47.9029, lng:1.9039,  dep:'45'},
+  'orleans':         {lat:47.9029, lng:1.9039,  dep:'45'},
+  'mulhouse':        {lat:47.7508, lng:7.3359,  dep:'68'},
+  'rouen':           {lat:49.4432, lng:1.0999,  dep:'76'},
+  'caen':            {lat:49.1829, lng:-0.3707, dep:'14'},
+  'nancy':           {lat:48.6921, lng:6.1844,  dep:'54'},
+  'avignon':         {lat:43.9493, lng:4.8055,  dep:'84'},
+  'poitiers':        {lat:46.5802, lng:0.3404,  dep:'86'},
+  'pau':             {lat:43.2951, lng:-0.3708, dep:'64'},
+  'bayonne':         {lat:43.4929, lng:-1.4748, dep:'64'},
+  'la rochelle':     {lat:46.1591, lng:-1.1520, dep:'17'},
+  'quimper':         {lat:47.9969, lng:-4.0979, dep:'29'},
+  'valence':         {lat:44.9334, lng:4.8924,  dep:'26'},
+  'colmar':          {lat:48.0793, lng:7.3584,  dep:'68'},
+  'troyes':          {lat:48.2973, lng:4.0744,  dep:'10'},
+  'roubaix':         {lat:50.6942, lng:3.1746,  dep:'59'},
+  'versailles':      {lat:48.8014, lng:2.1301,  dep:'78'},
+  'lens':            {lat:50.4319, lng:2.8314,  dep:'62'},
+  'calais':          {lat:50.9513, lng:1.8587,  dep:'62'},
+  'lorient':         {lat:47.7482, lng:-3.3702, dep:'56'},
+  'vannes':          {lat:47.6559, lng:-2.7603, dep:'56'},
+  'angoulême':       {lat:45.6495, lng:0.1561,  dep:'16'},
+  'périgueux':       {lat:45.1853, lng:0.7212,  dep:'24'},
+  'niort':           {lat:46.3236, lng:-0.4671, dep:'79'},
+  'chartres':        {lat:48.4469, lng:1.4886,  dep:'28'},
+  'le mans':         {lat:48.0061, lng:0.1996,  dep:'72'},
+  'laval':           {lat:48.0739, lng:-0.7706, dep:'53'},
+  'cherbourg':       {lat:49.6337, lng:-1.6228, dep:'50'},
+  'blois':           {lat:47.5861, lng:1.3359,  dep:'41'},
+  'saint-nazaire':   {lat:47.2736, lng:-2.2136, dep:'44'},
+  'montauban':       {lat:44.0175, lng:1.3533,  dep:'82'},
+  'tarbes':          {lat:43.2328, lng:0.0781,  dep:'65'},
+  'brive':           {lat:45.1583, lng:1.5313,  dep:'19'},
+  'thionville':      {lat:49.3578, lng:6.1682,  dep:'57'},
+  'saint-jean-de-védas':{lat:43.5733,lng:3.8165,dep:'34'},
+  'neuilly':         {lat:48.8849, lng:2.2694,  dep:'92'},
+};
+
+function cityToCoords(ville) {
+  if (!ville) return null;
+  const v = ville.toLowerCase().trim();
+  if (CITY_COORDS[v]) return CITY_COORDS[v];
+  for (const [k, coords] of Object.entries(CITY_COORDS)) {
+    if (v.includes(k) || k.includes(v)) return coords;
+  }
+  return null;
+}
+
+// Mapping ville (lowercase) → code département (2 chars) — conservé pour compatibilité
+const CITY_TO_DEP = {
+  paris:'75',versailles:'78','boulogne-billancourt':'92',neuilly:'92',
+  lyon:'69',villeurbanne:'69',marseille:'13','aix-en-provence':'13',
+  toulouse:'31','saint-martin-d\'hères':'38',grenoble:'38',
+  bordeaux:'33',nantes:'44','saint-nazaire':'44',
+  strasbourg:'67',mulhouse:'68',lille:'59',roubaix:'59',
+  montpellier:'34','saint-jean-de-védas':'34',nîmes:'30',
+  nice:'06',cannes:'06',toulon:'83',
+  rennes:'35',brest:'29',quimper:'29',
+  clermont:'63','clermont-ferrand':'63',
+  dijon:'21',besançon:'25',
+  rouen:'76',caen:'14',
+  reims:'51',metz:'57',nancy:'54',
+  limoges:'87',poitiers:'86',
+  angers:'49',tours:'37',
+  amiens:'80',lens:'62','calais':'62',
+  perpignan:'66',montauban:'82',
+  pau:'64',bayonne:'64',tarbes:'65',
+  avignon:'84',valence:'26',
+  orléans:'45','chartres':'28',
+  'le mans':'72',laval:'53',
+  caen:'14',cherbourg:'50',
+  troyes:'10',châlons:'51',
+  brive:'19',tulle:'19',
+  niort:'79',larochelle:'17','la rochelle':'17',
+  angoulême:'16',périgueux:'24',
+  colmar:'68',thionville:'57',
+  saint:'42','saint-étienne':'42',
+  'saint-etienne':'42',
+  vannes:'56',lorient:'56',
+  quimper:'29',
+  chartres:'28',blois:'41',
+};
+
+function cityToDep(ville) {
+  if (!ville) return null;
+  const v = ville.toLowerCase().trim();
+  if (CITY_TO_DEP[v]) return CITY_TO_DEP[v];
+  // Cherche une correspondance partielle
+  for (const [k, dep] of Object.entries(CITY_TO_DEP)) {
+    if (v.includes(k) || k.includes(v)) return dep;
+  }
+  return null;
+}
+
+function getTerritoireData() {
+  const filter = document.getElementById('terr-filter')?.value || 'all';
+  const search = (document.getElementById('terr-search')?.value || '').toLowerCase();
+  const counts = {}; // dep → {prospects:[], workflow:[]}
+
+  if (filter !== 'workflow') {
+    db.prospects.forEach(p => {
+      const ville = p[2] || '';
+      if (search && !ville.toLowerCase().includes(search) && !cityToDep(ville)?.includes(search)) return;
+      const dep = cityToDep(ville);
+      if (!dep) return;
+      if (!counts[dep]) counts[dep] = { prospects: [], workflow: [] };
+      counts[dep].prospects.push({ nom: p[0], spec: p[1], ville: p[2], email: p[3] });
+    });
+  }
+  if (filter !== 'prospect') {
+    db.workflow.forEach(w => {
+      const ville = w[3] || '';
+      if (search && !ville.toLowerCase().includes(search) && !cityToDep(ville)?.includes(search)) return;
+      const dep = cityToDep(ville);
+      if (!dep) return;
+      if (!counts[dep]) counts[dep] = { prospects: [], workflow: [] };
+      counts[dep].workflow.push({ nom: w[1], spec: w[2], ville: w[3], email: w[4], phase: w[9] });
+    });
+  }
+  return counts;
+}
+
+let _terrSelected = null;
+
+// Chemins SVG simplifiés des départements français (viewBox 0 0 1000 1100)
+// Source: données géographiques simplifiées pour rendu web
+const DEP_PATHS = {
+  '01': 'M622,340 L648,335 L665,348 L670,365 L655,378 L635,375 L618,360 Z',
+  '02': 'M520,168 L548,162 L565,175 L560,195 L535,200 L518,185 Z',
+  '03': 'M518,435 L548,428 L565,442 L560,465 L535,470 L515,455 Z',
+  '04': 'M658,548 L685,540 L700,558 L695,580 L668,585 L650,568 Z',
+  '05': 'M668,508 L695,500 L710,518 L705,540 L678,545 L660,528 Z',
+  '06': 'M725,598 L752,590 L768,608 L762,630 L736,635 L718,618 Z',
+  '07': 'M598,510 L625,502 L640,520 L635,542 L608,547 L590,530 Z',
+  '08': 'M548,148 L575,140 L592,158 L585,178 L560,182 L542,165 Z',
+  '09': 'M448,648 L475,640 L492,658 L485,680 L458,685 L440,668 Z',
+  '10': 'M548,258 L575,250 L592,268 L585,288 L560,292 L542,275 Z',
+  '11': 'M498,648 L525,640 L542,658 L535,680 L508,685 L490,668 Z',
+  '12': 'M518,568 L545,560 L562,578 L555,600 L528,605 L510,588 Z',
+  '13': 'M638,628 L665,618 L682,638 L675,660 L648,665 L630,645 Z',
+  '14': 'M295,178 L322,170 L338,188 L332,208 L307,212 L290,195 Z',
+  '15': 'M508,518 L535,510 L552,528 L545,550 L518,555 L500,538 Z',
+  '16': 'M358,478 L385,470 L402,488 L395,510 L368,515 L350,498 Z',
+  '17': 'M315,458 L342,450 L358,468 L352,490 L325,495 L308,478 Z',
+  '18': 'M488,368 L515,360 L532,378 L525,400 L498,405 L480,388 Z',
+  '19': 'M448,498 L475,490 L492,508 L485,530 L458,535 L440,518 Z',
+  '20': 'M825,630 L852,620 L868,640 L862,665 L835,670 L818,650 Z',
+  '21': 'M588,308 L615,300 L632,318 L625,340 L598,345 L580,328 Z',
+  '22': 'M168,228 L195,220 L212,238 L205,258 L178,262 L160,245 Z',
+  '23': 'M448,438 L475,430 L492,448 L485,470 L458,475 L440,458 Z',
+  '24': 'M378,508 L405,500 L422,518 L415,540 L388,545 L370,528 Z',
+  '25': 'M638,298 L665,290 L682,308 L675,330 L648,335 L630,318 Z',
+  '26': 'M618,530 L645,522 L662,540 L655,562 L628,567 L610,550 Z',
+  '27': 'M368,178 L395,170 L412,188 L405,208 L378,212 L360,195 Z',
+  '28': 'M398,238 L425,230 L442,248 L435,268 L408,272 L390,255 Z',
+  '29': 'M88,258 L115,250 L132,268 L125,288 L98,292 L80,275 Z',
+  '30': 'M578,598 L605,590 L622,608 L615,630 L588,635 L570,618 Z',
+  '31': 'M428,628 L455,620 L472,638 L465,660 L438,665 L420,648 Z',
+  '32': 'M408,608 L435,600 L452,618 L445,640 L418,645 L400,628 Z',
+  '33': 'M318,548 L345,538 L362,558 L355,580 L328,585 L310,565 Z',
+  '34': 'M538,628 L565,620 L582,638 L575,660 L548,665 L530,648 Z',
+  '35': 'M228,248 L255,240 L272,258 L265,278 L238,282 L220,265 Z',
+  '36': 'M438,388 L465,380 L482,398 L475,420 L448,425 L430,408 Z',
+  '37': 'M378,338 L405,330 L422,348 L415,370 L388,375 L370,358 Z',
+  '38': 'M638,478 L665,470 L682,488 L675,510 L648,515 L630,498 Z',
+  '39': 'M608,338 L635,330 L652,348 L645,370 L618,375 L600,358 Z',
+  '40': 'M338,598 L365,588 L382,608 L375,630 L348,635 L330,615 Z',
+  '41': 'M428,308 L455,300 L472,318 L465,340 L438,345 L420,328 Z',
+  '42': 'M568,438 L595,430 L612,448 L605,470 L578,475 L560,458 Z',
+  '43': 'M548,508 L575,500 L592,518 L585,540 L558,545 L540,528 Z',
+  '44': 'M258,328 L285,320 L302,338 L295,358 L268,362 L250,345 Z',
+  '45': 'M458,288 L485,280 L502,298 L495,318 L468,322 L450,305 Z',
+  '46': 'M468,558 L495,550 L512,568 L505,590 L478,595 L460,578 Z',
+  '47': 'M388,568 L415,560 L432,578 L425,600 L398,605 L380,588 Z',
+  '48': 'M548,558 L575,550 L592,568 L585,590 L558,595 L540,578 Z',
+  '49': 'M308,328 L335,320 L352,338 L345,358 L318,362 L300,345 Z',
+  '50': 'M248,155 L275,147 L292,165 L285,185 L258,190 L240,172 Z',
+  '51': 'M518,208 L545,200 L562,218 L555,238 L528,242 L510,225 Z',
+  '52': 'M568,248 L595,240 L612,258 L605,278 L578,282 L560,265 Z',
+  '53': 'M288,268 L315,260 L332,278 L325,298 L298,302 L280,285 Z',
+  '54': 'M618,208 L645,200 L662,218 L655,238 L628,242 L610,225 Z',
+  '55': 'M568,195 L595,187 L612,205 L605,225 L578,230 L560,212 Z',
+  '56': 'M178,298 L205,290 L222,308 L215,328 L188,332 L170,315 Z',
+  '57': 'M648,175 L675,167 L692,185 L685,205 L658,210 L640,192 Z',
+  '58': 'M518,338 L545,330 L562,348 L555,368 L528,372 L510,355 Z',
+  '59': 'M488,98 L515,90 L532,108 L525,128 L498,132 L480,115 Z',
+  '60': 'M458,175 L485,167 L502,185 L495,205 L468,210 L450,192 Z',
+  '61': 'M318,218 L345,210 L362,228 L355,248 L328,252 L310,235 Z',
+  '62': 'M428,108 L455,100 L472,118 L465,138 L438,142 L420,125 Z',
+  '63': 'M528,478 L555,470 L572,488 L565,510 L538,515 L520,498 Z',
+  '64': 'M358,648 L385,640 L402,658 L395,680 L368,685 L350,668 Z',
+  '65': 'M398,668 L425,660 L442,678 L435,700 L408,705 L390,688 Z',
+  '66': 'M488,688 L515,680 L532,698 L525,720 L498,725 L480,708 Z',
+  '67': 'M688,208 L715,200 L732,218 L725,238 L698,242 L680,225 Z',
+  '68': 'M698,258 L725,250 L742,268 L735,288 L708,292 L690,275 Z',
+  '69': 'M598,418 L625,410 L642,428 L635,450 L608,455 L590,438 Z',
+  '70': 'M618,278 L645,270 L662,288 L655,308 L628,312 L610,295 Z',
+  '71': 'M568,368 L595,360 L612,378 L605,398 L578,402 L560,385 Z',
+  '72': 'M338,278 L365,270 L382,288 L375,308 L348,312 L330,295 Z',
+  '73': 'M668,448 L695,440 L712,458 L705,480 L678,485 L660,468 Z',
+  '74': 'M678,398 L705,390 L722,408 L715,430 L688,435 L670,418 Z',
+  '75': 'M468,208 L488,204 L495,218 L490,232 L470,236 L462,222 Z',
+  '76': 'M368,138 L395,130 L412,148 L405,168 L378,172 L360,155 Z',
+  '77': 'M488,218 L515,210 L532,228 L525,248 L498,252 L480,235 Z',
+  '78': 'M445,208 L472,200 L488,218 L482,238 L455,242 L438,225 Z',
+  '79': 'M338,388 L365,380 L382,398 L375,418 L348,422 L330,405 Z',
+  '80': 'M458,138 L485,130 L502,148 L495,168 L468,172 L450,155 Z',
+  '81': 'M488,608 L515,600 L532,618 L525,640 L498,645 L480,628 Z',
+  '82': 'M448,588 L475,580 L492,598 L485,620 L458,625 L440,608 Z',
+  '83': 'M688,608 L715,598 L732,618 L725,640 L698,645 L680,628 Z',
+  '84': 'M618,578 L645,570 L662,588 L655,610 L628,615 L610,598 Z',
+  '85': 'M278,388 L305,380 L322,398 L315,418 L288,422 L270,405 Z',
+  '86': 'M378,408 L405,400 L422,418 L415,438 L388,442 L370,425 Z',
+  '87': 'M408,458 L435,450 L452,468 L445,490 L418,495 L400,478 Z',
+  '88': 'M638,228 L665,220 L682,238 L675,258 L648,262 L630,245 Z',
+  '89': 'M508,278 L535,270 L552,288 L545,308 L518,312 L500,295 Z',
+  '90': 'M668,258 L688,254 L695,268 L690,282 L670,286 L662,272 Z',
+  '91': 'M458,225 L478,221 L485,235 L480,248 L460,252 L452,238 Z',
+  '92': 'M450,212 L468,208 L475,222 L470,235 L450,238 L443,224 Z',
+  '93': 'M478,208 L498,204 L505,218 L500,232 L480,235 L473,221 Z',
+  '94': 'M472,220 L492,216 L498,230 L493,244 L473,247 L466,233 Z',
+  '95': 'M455,195 L478,190 L485,205 L480,218 L458,222 L450,207 Z',
+};
+
+// Labels de département (centre approximatif pour afficher le numéro)
+const DEP_LABEL_POS = {
+  '01':[644,358],'02':[541,180],'03':[540,450],'04':[674,562],'05':[684,522],
+  '06':[744,612],'07':[614,524],'08':[566,162],'09':[464,662],'10':[566,272],
+  '11':[514,662],'12':[534,582],'13':[654,642],'14':[312,192],'15':[524,532],
+  '16':[374,492],'17':[331,472],'18':[504,382],'19':[464,512],'20':[844,645],
+  '21':[604,322],'22':[184,242],'23':[464,452],'24':[394,522],'25':[654,312],
+  '26':[634,544],'27':[384,192],'28':[414,252],'29':[104,272],'30':[594,612],
+  '31':[444,642],'32':[424,622],'33':[334,562],'34':[554,642],'35':[244,262],
+  '36':[454,402],'37':[394,352],'38':[654,492],'39':[624,352],'40':[354,612],
+  '41':[444,322],'42':[584,452],'43':[564,522],'44':[274,342],'45':[474,302],
+  '46':[484,572],'47':[404,582],'48':[564,572],'49':[324,342],'50':[264,168],
+  '51':[534,222],'52':[584,262],'53':[304,282],'54':[634,222],'55':[584,208],
+  '56':[194,312],'57':[664,188],'58':[534,352],'59':[504,112],'60':[474,188],
+  '61':[334,232],'62':[444,122],'63':[544,492],'64':[374,662],'65':[414,682],
+  '66':[504,702],'67':[704,222],'68':[714,272],'69':[614,432],'70':[634,292],
+  '71':[584,382],'72':[354,292],'73':[684,462],'74':[694,412],'75':[478,218],
+  '76':[384,152],'77':[504,232],'78':[462,222],'79':[354,402],'80':[474,152],
+  '81':[504,622],'82':[464,602],'83':[704,622],'84':[634,592],'85':[294,402],
+  '86':[394,422],'87':[424,472],'88':[654,242],'89':[524,292],'90':[678,270],
+  '91':[468,237],'92':[460,222],'93':[490,220],'94':[482,232],'95':[466,206],
+};
+
+// ── Leaflet map instance ───────────────────────────────────────────────
+let _terrMap = null;
+let _terrMarkerGroup = null;
+let _leafletLoaded = false;
+
+function loadLeafletIfNeeded(cb) {
+  if (_leafletLoaded) { cb(); return; }
+  // Leaflet CSS
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';
+  document.head.appendChild(link);
+  // Leaflet JS
+  const script = document.createElement('script');
+  script.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
+  script.onload = () => {
+    // MarkerCluster CSS
+    const lc = document.createElement('link');
+    lc.rel = 'stylesheet';
+    lc.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.min.css';
+    document.head.appendChild(lc);
+    const lc2 = document.createElement('link');
+    lc2.rel = 'stylesheet';
+    lc2.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css';
+    document.head.appendChild(lc2);
+    // MarkerCluster JS
+    const sc2 = document.createElement('script');
+    sc2.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js';
+    sc2.onload = () => { _leafletLoaded = true; cb(); };
+    document.head.appendChild(sc2);
+  };
+  document.head.appendChild(script);
+}
+
+function renderTerritoire() {
+  loadLeafletIfNeeded(_renderTerrMap);
+  _updateTerrStats();
+}
+
+function _updateTerrStats() {
+  const data = getTerritoireData();
+  const deps = Object.keys(data);
+  const totalP = Object.values(data).reduce((a,b)=>a+b.prospects.length,0);
+  const totalW = Object.values(data).reduce((a,b)=>a+b.workflow.length,0);
+  const totalDeps = deps.length;
+  const el = document.getElementById('terr-count');
+  if (el) el.textContent = `${totalP+totalW} entrées · ${totalDeps} villes`;
+  const topDep = [...deps].sort((a,b)=>(data[b].prospects.length+data[b].workflow.length)-(data[a].prospects.length+data[a].workflow.length))[0];
+  const statsEl = document.getElementById('terr-stats');
+  if (statsEl) statsEl.innerHTML = `
+    <div style="background:var(--accent-light);border:1px solid var(--border);border-radius:var(--r);padding:16px">
+      <div style="font-size:11px;font-weight:700;color:var(--accent);font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Prospects</div>
+      <div style="font-size:28px;font-weight:700;color:var(--accent);letter-spacing:-0.02em">${totalP}</div>
+    </div>
+    <div style="background:var(--bg-p6);border:1px solid var(--border);border-radius:var(--r);padding:16px">
+      <div style="font-size:11px;font-weight:700;color:var(--c-p6);font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Workflow</div>
+      <div style="font-size:28px;font-weight:700;color:var(--c-p6);letter-spacing:-0.02em">${totalW}</div>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px">
+      <div style="font-size:11px;font-weight:700;color:var(--text-3);font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Villes</div>
+      <div style="font-size:28px;font-weight:700;color:var(--text);letter-spacing:-0.02em">${totalDeps}</div>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px">
+      <div style="font-size:11px;font-weight:700;color:var(--text-3);font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Top zone</div>
+      <div style="font-size:18px;font-weight:700;color:var(--text);letter-spacing:-0.02em">${topDep ? 'Dép. ' + topDep : '—'}</div>
+    </div>`;
+}
+
+function _renderTerrMap() {
+  const mapEl = document.getElementById('terr-leaflet-map');
+  if (!mapEl) return;
+
+  // Init map once
+  if (!_terrMap) {
+    _terrMap = L.map('terr-leaflet-map', {
+      center: [46.5, 2.5],
+      zoom: 6,
+      zoomControl: true,
+      attributionControl: false
+    });
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+      attribution: '© OpenStreetMap © CartoDB',
+      maxZoom: 19
+    }).addTo(_terrMap);
+    // Attribution discrète
+    L.control.attribution({ prefix: false, position: 'bottomleft' }).addTo(_terrMap);
+  }
+
+  // Clear old markers
+  if (_terrMarkerGroup) {
+    _terrMap.removeLayer(_terrMarkerGroup);
+  }
+  _terrMarkerGroup = L.markerClusterGroup({
+    maxClusterRadius: 60,
+    iconCreateFunction: function(cluster) {
+      const count = cluster.getChildCount();
+      // Détermine la couleur dominante des enfants
+      const markers = cluster.getAllChildMarkers();
+      let hasW = markers.some(m => m.options._isWorkflow);
+      let hasP = markers.some(m => !m.options._isWorkflow);
+      let color = hasW && hasP ? '#8b5cf6' : hasW ? '#10b981' : '#3b82f6';
+      let size = count < 5 ? 36 : count < 15 ? 44 : 54;
+      return L.divIcon({
+        html: `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${color};color:white;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:${size<40?13:15}px;font-family:Inter,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.25);border:2px solid white">${count}</div>`,
+        className: '',
+        iconSize: [size, size],
+        iconAnchor: [size/2, size/2]
+      });
+    },
+    spiderfyOnMaxZoom: true,
+    showCoverageOnHover: false,
+    zoomToBoundsOnClick: true
+  });
+
+  const data = getTerritoireData();
+  const filter = document.getElementById('terr-filter')?.value || 'all';
+  const search = (document.getElementById('terr-search')?.value || '').toLowerCase();
+
+  // Collecte tous les items avec coords
+  let items = [];
+  
+  if (filter !== 'workflow') {
+    db.prospects.forEach(p => {
+      const ville = p[2] || '';
+      if (search && !ville.toLowerCase().includes(search) && !(p[0]||'').toLowerCase().includes(search)) return;
+      const coords = cityToCoords(ville);
+      if (!coords) return;
+      items.push({ type: 'prospect', nom: p[0], spec: p[1], ville, email: p[3], coords });
+    });
+  }
+  if (filter !== 'prospect') {
+    db.workflow.forEach(w => {
+      const ville = w[3] || '';
+      if (search && !ville.toLowerCase().includes(search) && !(w[1]||'').toLowerCase().includes(search)) return;
+      const coords = cityToCoords(ville);
+      if (!coords) return;
+      items.push({ type: 'workflow', nom: w[1], spec: w[2], ville, email: w[4], phase: w[9], coords });
+    });
+  }
+
+  items.forEach(item => {
+    const isW = item.type === 'workflow';
+    const color = isW ? '#10b981' : '#3b82f6';
+    const icon = L.divIcon({
+      html: `<div style="width:26px;height:26px;border-radius:50%;background:${color};border:2.5px solid white;box-shadow:0 2px 8px rgba(0,0,0,.25)"></div>`,
+      className: '',
+      iconSize: [26,26],
+      iconAnchor: [13,13]
+    });
+    const marker = L.marker([item.coords.lat, item.coords.lng], { icon, _isWorkflow: isW });
+    marker.on('click', () => showTerrPanel([item], item.ville));
+    _terrMarkerGroup.addLayer(marker);
+  });
+
+  // Cluster click → show list
+  _terrMarkerGroup.on('clusterclick', function(e) {
+    const markers = e.layer.getAllChildMarkers();
+    const grouped = {};
+    markers.forEach(m => {
+      const it = items.find(i => 
+        Math.abs(i.coords.lat - m.getLatLng().lat) < 0.001 && 
+        Math.abs(i.coords.lng - m.getLatLng().lng) < 0.001
+      );
+      if (!it) return;
+      if (!grouped[it.ville]) grouped[it.ville] = [];
+      grouped[it.ville].push(it);
+    });
+    showTerrPanelGrouped(grouped, markers.length);
+    e.originalEvent.stopPropagation();
+  });
+
+  _terrMap.addLayer(_terrMarkerGroup);
+  if (items.length > 0) {
+    const bounds = L.latLngBounds(items.map(i => [i.coords.lat, i.coords.lng]));
+    _terrMap.fitBounds(bounds.pad(0.2), { maxZoom: 10 });
+  }
+}
+
+function showTerrPanel(items, titre) {
+  const panel = document.getElementById('terr-panel');
+  const titleEl = document.getElementById('terr-panel-title');
+  const body = document.getElementById('terr-panel-body');
+  titleEl.textContent = titre || 'Sélection';
+  let html = '';
+  const workflow = items.filter(i => i.type === 'workflow');
+  const prospects = items.filter(i => i.type === 'prospect');
+  if (workflow.length) {
+    html += `<div style="font-size:11px;font-weight:700;color:var(--c-p6);font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">WORKFLOW (${workflow.length})</div>`;
+    workflow.forEach(w => {
+      html += `<div style="padding:8px 10px;background:var(--bg-p6);border-radius:var(--r);margin-bottom:6px;border-left:3px solid var(--c-p6)">
+        <div style="font-weight:600;color:var(--text)">${escHtml(w.nom)}</div>
+        <div style="font-size:12px;color:var(--text-3)">${escHtml(w.spec||'')} · ${escHtml(w.ville)} · Phase ${w.phase??'?'}</div>
+      </div>`;
+    });
+  }
+  if (prospects.length) {
+    html += `<div style="font-size:11px;font-weight:700;color:var(--accent);font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em;margin:${workflow.length?'12px':0} 0 8px">PROSPECTS (${prospects.length})</div>`;
+    prospects.forEach(p => {
+      html += `<div style="padding:8px 10px;background:var(--accent-light);border-radius:var(--r);margin-bottom:6px;border-left:3px solid var(--accent)">
+        <div style="font-weight:600;color:var(--text)">${escHtml(p.nom)}</div>
+        <div style="font-size:12px;color:var(--text-3)">${escHtml(p.spec||'')} · ${escHtml(p.ville)}</div>
+      </div>`;
+    });
+  }
+  body.innerHTML = html || '<div style="color:var(--text-3);font-style:italic">Aucune entrée.</div>';
+  panel.style.display = 'block';
+}
+
+function showTerrPanelGrouped(grouped, total) {
+  const panel = document.getElementById('terr-panel');
+  const titleEl = document.getElementById('terr-panel-title');
+  const body = document.getElementById('terr-panel-body');
+  const villes = Object.keys(grouped);
+  titleEl.textContent = `${total} entrée${total>1?'s':''} · ${villes.length} ville${villes.length>1?'s':''}`;
+  let html = '';
+  villes.sort().forEach(ville => {
+    const items = grouped[ville];
+    const wCount = items.filter(i=>i.type==='workflow').length;
+    const pCount = items.filter(i=>i.type==='prospect').length;
+    const dot = wCount && pCount ? '#8b5cf6' : wCount ? '#10b981' : '#3b82f6';
+    html += `<div style="margin-bottom:12px">
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;cursor:pointer" onclick="showTerrPanel(${JSON.stringify(items).replace(/"/g,'&quot;')},'${escHtml(ville)}')">
+        <span style="width:8px;height:8px;border-radius:50%;background:${dot};flex-shrink:0;display:inline-block"></span>
+        <span style="font-weight:600;font-size:13px;color:var(--text)">${escHtml(ville)}</span>
+        <span style="font-size:11px;color:var(--text-3);margin-left:auto">${pCount?`<span style="color:#3b82f6">${pCount}P</span>`:''}${wCount?`<span style="color:#10b981;margin-left:4px">${wCount}W</span>`:''}</span>
+      </div>`;
+    html += '</div>';
+  });
+  body.innerHTML = html;
+  panel.style.display = 'block';
+}
+
+function closeTerrPanel() {
+  document.getElementById('terr-panel').style.display = 'none';
+}
+
+// Hook dans renderAll pour tenir à jour si la vue est active
+const _origRenderAll = typeof renderAll === 'function' ? renderAll : null;
+  
+// LIEN APPS SCRIPT ICI
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz0Sdf6bJ8BSkpvxyriWaOe4-6pMaoJUbjW_Y1TV5Zyi70P0EFqbyk1zd5c3rju9Bl_Xw/exec";
+
+let db = { prospects: [], workflow: [], archives: [] }; // Ajoute archives: []
+let driveCache = {};
+let isLoading = true;
+
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const escHtml = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const escAttr = s => String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+
+// Obtenir la configuration de couleur dynamique pour le menu des phases
+function getPhaseColors(phase) {
+  const p = Number(phase);
+  if(p===0) return { bg: 'var(--bg-p0)', text: 'var(--c-p0)' };
+  if(p===1) return { bg: 'var(--bg-p1)', text: 'var(--c-p1)' };
+  if(p===2) return { bg: 'var(--bg-p2)', text: 'var(--c-p2)' };
+  if(p===3) return { bg: 'var(--bg-p3)', text: 'var(--c-p3)' };
+  if(p===4) return { bg: 'var(--bg-p4)', text: 'var(--c-p4)' };
+  if(p===5) return { bg: 'var(--bg-p5)', text: 'var(--c-p5)' };
+  if(p===6) return { bg: 'var(--bg-p6)', text: 'var(--c-p6)' };
+  if(p===99) return { bg: 'var(--bg-p99)', text: 'var(--c-p99)' };
+  return { bg: 'var(--surface)', text: 'var(--text)' };
+}
+
+function showToast(msg, type = 'info') {
+  const icons = { success:'✅', error:'❌', warn:'⚠️', info:'ℹ️' };
+  document.getElementById('toast-icon').textContent = icons[type] || '';
+  document.getElementById('toast-msg').textContent  = msg;
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+function setSync(state, label) {
+  document.getElementById('sync-dot').className = 'sync-dot ' + state;
+  document.getElementById('sync-label').textContent = label;
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+// Les modals ne se ferment QUE via la croix ou les boutons explicites (pas au clic sur l'overlay)
+
+function avatarBg(name) {
+  const colors = ['#e8f0fe','#e3f5ec','#fffbeb','#f5f3ff','#fef2f2'];
+  const fgColors= ['#2563eb','#10b981','#d97706','#8b5cf6','#ef4444'];
+  const i = (name||'?').charCodeAt(0) % colors.length;
+  return `background:${colors[i]};color:${fgColors[i]}`;
+}
+
+window.onload = loadData;
+
+async function loadData() {
+  isLoading = true; 
+  setSync('loading', 'Synchronisation…');
+  renderAll(); // Affiche le spinner de chargement
+  
+  try {
+    const res = await fetch(SCRIPT_URL, { redirect: 'follow' });
+    const data = await res.json();
+    console.log("Données reçues du serveur :", db);
+    
+    // Nettoyage et sécurisation des données reçues
+    db.prospects = data.prospects || [];
+    db.workflow = data.workflow || [];
+    db.archives = data.archives || [];
+
+    isLoading = false; 
+    setSync('ok', 'Base synchronisée');
+    renderAll(); // Affiche les cartes
+  } catch(e) {
+    console.error("Erreur de chargement:", e);
+    isLoading = false;
+    setSync('error', 'Erreur serveur');
+    renderAll();
+  }
+}
+
+function renderAll() {
+  // 1. Mise à jour des badges dans le menu latéral[cite: 36]
+  const bP = document.getElementById('badge-prospects');
+  const bW = document.getElementById('badge-workflow');
+  const bA = document.getElementById('badge-archives');
+  
+  if(bP) bP.textContent = db.prospects.length;
+  if(bW) bW.textContent = db.workflow.length;
+  if(bA) bA.textContent = db.archives.length;
+
+  // 2. Rendu des grilles[cite: 36]
+  renderProspects();
+  renderWorkflow();
+  renderArchives();
+}
+
+async function doRefresh() {
+  const btn = document.getElementById('btn-refresh');
+  const icon = btn.querySelector('.refresh-icon');
+  
+  btn.classList.add('spinning'); // Lance l'animation CSS
+  
+  await loadData();
+  
+  // On laisse l'animation tourner 800ms pour le feedback visuel
+  setTimeout(() => {
+    btn.classList.remove('spinning');
+  }, 800);
+}
+
+function filteredProspects() {
+  // On récupère les données brutes sans filtrage pour le test
+  let list = db.prospects || [];
+  
+  // On applique seulement la recherche textuelle si elle existe
+  const q = document.getElementById('search-prospects')?.value.toLowerCase();
+  if (q) {
+    list = list.filter(p => [p[0], p[1], p[2], p[3]].join(' ').toLowerCase().includes(q));
+  }
+  
+  return list;
+}
+
+function filteredWorkflow() {
+  const q = document.getElementById('search-workflow').value.toLowerCase();
+  const fSt = document.getElementById('filter-wf-status').value;
+  const sort = document.getElementById('sort-workflow').value;
+  
+  let list = db.workflow.filter(w => {
+    const phase = (w[9] !== '' && w[9] !== null && w[9] !== undefined) ? Number(w[9]) : 1;
+    let matchPhase = true;
+    
+    if (fSt === '0') matchPhase = phase === 0;
+    else if (fSt === 'encours') matchPhase = (phase >= 1 && phase <= 5);
+    else if (fSt === 'livre') matchPhase = phase === 6;
+    else if (fSt === 'attente') matchPhase = phase === 99;
+    
+    return (!q || [w[0],w[1],w[2],w[3],w[4],w[10]].join(' ').toLowerCase().includes(q)) && matchPhase;
+  });
+  
+  list.sort((a,b) => { 
+    if(sort==='nom-asc') return (a[1]||'').localeCompare(b[1]||''); 
+    if(sort==='phase-asc') return (Number(a[9])||0)-(Number(b[9])||0); 
+    if(sort==='phase-desc') return (Number(b[9])||0)-(Number(a[9])||0); 
+    return 0; 
+  });
+  return list;
+}
+
+function renderProspects() {
+  const cont = document.getElementById('prospects-grid');
+  if (!cont) return;
+
+  const list = filteredProspects();
+  
+  // Met à jour le badge dans le menu latéral
+  const badge = document.getElementById('badge-prospects');
+  if (badge) badge.textContent = list.length;
+
+  if (list.length === 0) {
+    cont.innerHTML = `
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+        <strong>La base de données est vide</strong>
+        <p>Importez un fichier CSV ou lancez un scan dans le Sas d'import.</p>
+      </div>`;
+    return;
+  }
+
+  cont.innerHTML = list.map(p => {
+    // Sécurité sur les indices pour éviter les erreurs "undefined"
+    const nom = p[0] || 'Sans nom';
+    const spec = p[1] || 'Généraliste';
+    const ville = p[2] || 'France';
+    const email = p[3] || 'contact@cabinet.local';
+    const tel = p[4] || '';
+    const hasSite = p[5] == 1;
+    const url = p[6] || '';
+    const status = p[7] || 'À CONTACTER';
+    const note = p[8] || '';
+
+    return `
+    <div class="crm-card">
+      <div class="card-stripe-wrap"><div class="card-stripe prospect"></div></div>
+      <div class="card-body">
+        <div class="card-head">
+          <div class="card-head-left">
+            <div class="card-avatar" style="${avatarBg(nom)}">${nom.substring(0,2).toUpperCase()}</div>
+            <div class="card-identity">
+              <div class="card-name">${escHtml(nom)}</div>
+              <div class="card-spec">${escHtml(spec)} · ${escHtml(ville)}</div>
+            </div>
+          </div>
+        </div>
+        <div class="card-contacts">
+          <div class="card-info-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;stroke:var(--text-3)"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg> ${escHtml(email)}</div>
+          ${tel ? `<div class="card-info-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;stroke:var(--text-3)"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.28 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 6 6l.96-.96a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg> ${escHtml(tel)}</div>` : ''}
+        </div>
+        <div class="badges-row">
+          <span class="badge badge-status">${escHtml(status)}</span>
+          <span class="badge ${hasSite?'badge-site':'badge-nosite'}">${hasSite?'Avec site':'Sans site'}</span>
+        </div>
+      </div>
+      <div class="card-footer">
+        <button class="btn-sm primary" onclick="confirmPromote('${escAttr(email)}','${escAttr(nom)}')">Activer projet</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function toggleMaintenance(email, i) {
+  const el = document.getElementById('maint-toggle-' + i);
+  const isOn = el.classList.toggle('on');
+  
+  // Sauvegarde locale en mémoire (Index 12 = 13ème colonne Google Sheet)
+  const w = db.workflow.find(x => x[4] === email);
+  if (w) {
+    while(w.length < 13) w.push(''); // S'assure que la colonne existe
+    w[12] = isOn ? 1 : 0;
+  }
+  
+  showToast(isOn ? 'Maintenance activée' : 'Maintenance désactivée', 'success');
+  
+  // Envoi au serveur (Google Sheet)
+  try { 
+    await fetch(SCRIPT_URL, { 
+      method: 'POST', mode: 'no-cors', 
+      body: JSON.stringify({ action: 'updateMaintenance', email: email, state: isOn ? 1 : 0 }) 
+    }); 
+  } catch(e) {}
+}
+
+function renderWorkflow() {
+  // Supprime les dropdowns téléportés dans le body pour éviter les doublons d'IDs
+  document.querySelectorAll('body > .phase-dropdown[data-teleported]').forEach(el => el.remove());
+
+  const cont = document.getElementById('workflow-container');
+  
+  if (isLoading) {
+    document.getElementById('count-workflow').textContent = 'Chargement…';
+    cont.innerHTML = `<div class="loading-state"><div class="loading-spinner"></div><strong>Synchronisation en cours...</strong></div>`;
+    // On a retiré la ligne const isMaint ici, car elle faisait planter le code !
+    return;
+  }
+
+  const list = filteredWorkflow();
+  document.getElementById('count-workflow').textContent = list.length + ' projet' + (list.length !== 1 ? 's' : '');
+  if (!list.length) { cont.innerHTML = `<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><strong>Aucun projet actif</strong></div>`; return; }
+
+  // AJOUT DE L'INDEX (i) DANS LE MAP
+  cont.innerHTML = list.map((w, i) => {
+    const phase = (w[9] !== '' && w[9] !== null && w[9] !== undefined) ? Number(w[9]) : 1;
+    const note = w[10] || ''; 
+    const lienSite = w[7] || ''; 
+    const hasSite = w[6] == 1;
+    const email = w[4] || ''; 
+    const tel = w[5] || '';
+    const ville = w[3] || '';
+    const id = w[0] || '';
+    // Drive: priorité au cache local, sinon colonne 11 (index 11 = colonne L dans Sheets)
+    const driveLink = driveCache[email] !== undefined ? driveCache[email] : (w[11] || '');
+    
+    const isMaint = w[12] == 1; // <--- LA LIGNE EST MAINTENANT AU BON ENDROIT !
+    
+    const colors = getPhaseColors(phase);
+    
+    let statusLabel = 'EN COURS'; let statusClass = 'badge-status-encours';
+    let cardEffectClass = ''; // <-- AJOUTE CETTE LIGNE
+    
+    if (phase === 0) { 
+      statusLabel = 'REJETÉ'; statusClass = 'badge-status-rejete'; 
+      cardEffectClass = 'card-rejected'; // <-- AJOUTE CECI
+    }
+    else if (phase === 6) { statusLabel = 'LIVRÉ'; statusClass = 'badge-status-livre'; }
+    else if (phase === 99) { statusLabel = 'EN ATTENTE'; statusClass = 'badge-status-attente'; }
+    else if (phase === 88) { 
+      statusLabel = 'ANNULÉ'; statusClass = 'badge-status-annule'; 
+      cardEffectClass = 'card-canceled'; // <-- AJOUTE CECI
+    }
+
+    const startDate = w[13] ? parseInt(w[13]) : null;
+    const endDate = w[14] ? parseInt(w[14]) : null;
+    const hasStartedProd = !!startDate; // Détecte si la phase 5 a été lancée
+
+    let dateWidget = '';
+    if (phase === 5 && startDate) {
+       dateWidget = `<span class="badge timer-badge" data-start="${startDate}">⏱️ ...</span>`;
+    } else if (phase === 6 && startDate && endDate) {
+       const elapsedMs = endDate - startDate;
+       const elapsedStr = TIMER_UNIT === 'sec' ? Math.ceil(elapsedMs/1000)+'s' : Math.ceil(elapsedMs/(1000*60*60*24))+'j';
+       const startStr = new Date(startDate).toLocaleDateString('fr-FR', {day:'2-digit',month:'2-digit'});
+       const endStr = new Date(endDate).toLocaleDateString('fr-FR', {day:'2-digit',month:'2-digit'});
+
+       // Version Icône Unique au survol
+       dateWidget = `<span class="badge badge-calendar" title="Lancé le ${startStr}, livré le ${endStr} (${elapsedStr})">
+         <svg style="width:14px;height:14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+       </span>`;
+    }
+
+    const showArchiveBtn = (phase === 0 || phase === 6 || phase === 88);
+
+    // ON UTILISE L'INDEX 'i' POUR CREER DES IDs UNIQUES POUR LE MENU (ex: pswrap-0, psdrop-0, pslabel-0)
+    return `
+    <div class="crm-card ${cardEffectClass}" id="card-wf-${i}"><div class="card-stripe-wrap"><div class="card-stripe phase-${phase}"></div></div><div class="card-body">
+      <div class="card-head">
+        <div class="card-head-left">
+          <div class="card-avatar" style="${avatarBg(w[1])}">${(w[1]||'?').substring(0,2).toUpperCase()}</div>
+          <div class="card-identity">
+            <div class="card-name">${escHtml(w[1])}</div>
+            <div class="card-spec">${escHtml(w[2]||'')} · ${escHtml(ville)}</div>
+          </div>
+        </div>
+        <div class="card-head-right">
+          <div class="note-dot-wrap">
+            <button class="icon-btn" onclick="openNoteModal('workflow','${escAttr(email)}','${escAttr(w[1])}')" title="Notes">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </button>${note?'<span class="note-dot"></span>':''}
+          </div>
+          
+          <!-- NOUVEAU BOUTON ARCHIVER (S'affiche conditionnellement) -->
+          ${showArchiveBtn ? `
+          <button class="icon-btn" onclick="confirmArchive('${escAttr(email)}', '${escAttr(w[1])}')" title="Archiver ce projet">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+          </button>
+          ` : ''}
+
+          <!-- BOUTON RESET -->
+          <button class="icon-btn" onclick="confirmReset('${escAttr(email)}', '${escAttr(w[1])}')" title="Réinitialiser ce projet">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          </button>
+          
+          <!-- BOUTON CORBEILLE -->
+          <button class="icon-btn danger" onclick="confirmDelete('workflow','${escAttr(email)}','${escAttr(w[1])}')" title="Supprimer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+          </button>
+        </div>
+      </div>
+      
+      <div class="card-contacts">
+        <div class="card-info-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>${escHtml(email)}</div>
+        ${tel ? `<div class="card-info-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.28 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 6 6l.96-.96a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>${escHtml(tel)}</div>` : ''}
+        ${id ? `<div class="card-info-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3H8L6 7h12l-2-4z"/></svg><span style="font-family:var(--mono);font-size:11px;color:var(--text-3)">${escHtml(id)}</span></div>` : ''}
+      </div>
+      
+      <div class="badges-row">
+        <span class="badge ${statusClass}" id="status-badge-${i}">${escHtml(statusLabel)}</span>
+        <span class="badge ${hasSite?'badge-site':'badge-nosite'}">${hasSite?'Avec site':'Sans site'}</span>
+        
+        <!-- Selecteur de Phase Custom (intégré aux badges) -->
+        <div class="phase-selector-wrap" id="pswrap-${i}">
+          <button type="button" class="phase-select-btn" style="background-color:${colors.bg}; color:${colors.text};" onclick="togglePhaseDropdown(event, ${i})">
+            <span id="pslabel-${i}">${phaseLabel(phase)}</span>
+            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5l4 4 4-4"/></svg>
+          </button>
+          <div class="phase-dropdown" id="psdrop-${i}">
+            ${phaseOptions(phase, email, i, hasStartedProd)}
+          </div>
+        </div>
+
+        <!-- Bouton Icône Protocole -->
+        <button type="button" class="phase-protocol-btn" onclick="openProtocolPhase(${phase})" title="Voir le protocole (Phase ${phase})">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+        </button>
+
+        ${dateWidget}
+
+        <!-- Toggle Maintenance -->
+        <span class="toggle-maintenance ${phase === 6 ? 'show' : ''} ${isMaint ? 'on' : ''}" id="maint-toggle-${i}" onclick="toggleMaintenance('${escAttr(email)}',${i})">
+          <div class="toggle-dot"></div><span class="toggle-label">MAINT.</span>
+        </span>
+      </div>
+      </div>
+      
+      <div class="card-footer">
+        ${hasSite && lienSite 
+          ? `<button class="btn-sm" onclick="openSite('${escAttr(lienSite)}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>Site Web</button>` 
+          : `<button class="btn-sm disabled"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>Site Web</button>`}
+        ${driveLink 
+          ? `<button class="btn-sm primary" onclick="openSite('${escAttr(driveLink)}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>Drive</button><button class="btn-sm" style="flex:none;padding:8px" title="Modifier le lien Drive" onclick="openDriveModal('${escAttr(email)}','${escAttr(w[1])}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>`
+          : `<button class="btn-sm" onclick="openDriveModal('${escAttr(email)}','${escAttr(w[1])}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>Ajouter Drive</button>`}
+      </div></div>`;
+  }).join('');
+}
+
+function renderArchives() {
+  const cont = document.getElementById('archives-container');
+  
+  if (isLoading) {
+    document.getElementById('count-archives').textContent = 'Chargement…';
+    cont.innerHTML = `<div class="loading-state"><div class="loading-spinner"></div><strong>Synchronisation en cours...</strong></div>`;
+    return;
+  }
+
+  const q = document.getElementById('search-archives').value.toLowerCase();
+  const list = db.archives.filter(w => !q || [w[0],w[1],w[2],w[3],w[4],w[10]].join(' ').toLowerCase().includes(q));
+  
+  document.getElementById('count-archives').textContent = list.length + ' archive' + (list.length !== 1 ? 's' : '');
+  if (!list.length) { cont.innerHTML = `<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg><strong>Aucune archive</strong></div>`; return; }
+
+  cont.innerHTML = list.map((w, i) => {
+    const phase = (w[9] !== '' && w[9] !== null && w[9] !== undefined) ? Number(w[9]) : 1;
+    const note = w[10] || ''; const lienSite = w[7] || ''; const hasSite = w[6] == 1;
+    const email = w[4] || ''; const tel = w[5] || ''; const ville = w[3] || ''; const id = w[0] || '';
+    const driveLink = driveCache[email] !== undefined ? driveCache[email] : (w[11] || '');
+    const isMaint = w[12] == 1;
+    
+    const colors = getPhaseColors(phase);
+    
+    // 1. CORRECTION DES BADGES STATUTS (calculés dynamiquement)
+    let statusLabel = 'EN COURS'; let statusClass = 'badge-status-encours';
+    let cardEffectClass = '';
+
+    if (phase === 0) { statusLabel = 'REJETÉ'; statusClass = 'badge-status-rejete'; cardEffectClass = 'card-rejected'; }
+    else if (phase === 6) { statusLabel = 'LIVRÉ'; statusClass = 'badge-status-livre'; }
+    else if (phase === 99) { statusLabel = 'EN ATTENTE'; statusClass = 'badge-status-attente'; }
+    else if (phase === 88) { statusLabel = 'ANNULÉ'; statusClass = 'badge-status-annule'; cardEffectClass = 'card-canceled'; }
+
+    // Timer figé
+    const startDate = w[13] ? parseInt(w[13]) : null;
+    const endDate = w[14] ? parseInt(w[14]) : null;
+    let dateWidget = '';
+    if (phase === 6 && startDate && endDate) {
+       const elapsedMs = endDate - startDate;
+       const elapsedStr = TIMER_UNIT === 'sec' ? Math.ceil(elapsedMs/1000)+'s' : Math.ceil(elapsedMs/(1000*60*60*24))+'j';
+       const startStr = new Date(startDate).toLocaleDateString('fr-FR', {day:'2-digit',month:'2-digit'});
+       const endStr = new Date(endDate).toLocaleDateString('fr-FR', {day:'2-digit',month:'2-digit'});
+       dateWidget = `<span class="badge badge-calendar" title="Lancé le ${startStr}, livré le ${endStr} (${elapsedStr})">
+         <svg style="width:14px;height:14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+       </span>`;
+    }
+
+    return `
+    <div class="crm-card ${cardEffectClass}" style="opacity: 0.9;" id="card-arc-${i}">
+      <div class="card-stripe-wrap"><div class="card-stripe phase-${phase}"></div></div>
+      <div class="card-body">
+        <div class="card-head">
+          <div class="card-head-left">
+            <div class="card-avatar" style="${avatarBg(w[1])}">${(w[1]||'?').substring(0,2).toUpperCase()}</div>
+            <div class="card-identity"><div class="card-name">${escHtml(w[1])}</div><div class="card-spec">${escHtml(w[2]||'')} · ${escHtml(ville)}</div></div>
+          </div>
+          <div class="card-head-right">
+            <!-- Bouton note -->
+            <div class="note-dot-wrap">
+              <button class="icon-btn" onclick="openNoteModal('workflow','${escAttr(email)}','${escAttr(w[1])}')" title="Notes">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              </button>${note?'<span class="note-dot"></span>':''}
+            </div>
+            <!-- Bouton Supprimer -->
+            <button class="icon-btn danger" onclick="confirmDelete('archives','${escAttr(email)}','${escAttr(w[1])}')" title="Supprimer définitivement">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+            </button>
+          </div>
+        </div>
+        
+        <div class="card-contacts">
+          <div class="card-info-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>${escHtml(email)}</div>
+          ${tel ? `<div class="card-info-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.28 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 6 6l.96-.96a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>${escHtml(tel)}</div>` : ''}
+        </div>
+        
+        <div class="badges-row">
+          <span class="badge ${statusClass}">${escHtml(statusLabel)}</span>
+          
+          <div class="phase-selector-wrap" style="opacity: 0.7; pointer-events: none;">
+            <button type="button" class="phase-select-btn" style="background-color:${colors.bg}; color:${colors.text}; cursor: not-allowed;">
+              <span>${phaseLabel(phase)}</span>
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="8" height="6" rx="1"/><path d="M5 4V3a2 2 0 114 0v1"/></svg>
+            </button>
+          </div>
+          ${dateWidget}
+          <span class="toggle-maintenance ${phase === 6 ? 'show' : ''} ${isMaint ? 'on' : ''}" style="pointer-events: none; opacity: 0.7;" title="État figé lors de l'archivage">
+            <div class="toggle-dot"></div><span class="toggle-label">MAINT.</span>
+          </span>
+        </div>
+      </div>
+      
+      <!-- 2. BOUTONS DRIVE RENDUS ACTIFS -->
+      <div class="card-footer">
+        ${hasSite && lienSite 
+          ? `<button class="btn-sm" onclick="openSite('${escAttr(lienSite)}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>Site Web</button>` 
+          : `<button class="btn-sm disabled"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>Site Web</button>`}
+        ${driveLink 
+          ? `<button class="btn-sm primary" onclick="openSite('${escAttr(driveLink)}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>Drive</button><button class="btn-sm" style="flex:none;padding:8px" title="Modifier le lien Drive" onclick="openDriveModal('${escAttr(email)}','${escAttr(w[1])}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>`
+          : `<button class="btn-sm" onclick="openDriveModal('${escAttr(email)}','${escAttr(w[1])}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>Ajouter Drive</button>`}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── PHASE LABELS & COLORS ──────────────────────────────────────────────────
+const PHASE_DEFS = [
+  { val: 0,  label: 'Phase 0 — Rejeté',     dot: 'var(--c-p0)',  bg: 'var(--bg-p0)',  text: 'var(--c-p0)' },
+  { val: 1,  label: 'Phase 1 — Cadrage',    dot: 'var(--c-p1)',  bg: 'var(--bg-p1)',  text: 'var(--c-p1)' },
+  { val: 2,  label: 'Phase 2 — RDV',        dot: 'var(--c-p2)',  bg: 'var(--bg-p2)',  text: 'var(--c-p2)' },
+  { val: 3,  label: 'Phase 3 — Appel',      dot: 'var(--c-p3)',  bg: 'var(--bg-p3)',  text: 'var(--c-p3)' },
+  { val: 4,  label: 'Phase 4 — Contrat',    dot: 'var(--c-p4)',  bg: 'var(--bg-p4)',  text: 'var(--c-p4)' },
+  { val: 5,  label: 'Phase 5 — Production', dot: 'var(--c-p5)',  bg: 'var(--bg-p5)',  text: 'var(--c-p5)' },
+  { val: 6,  label: 'Phase 6 — Livraison',  dot: 'var(--c-p6)',  bg: 'var(--bg-p6)',  text: 'var(--c-p6)' },
+  { val: 88, label: 'Annulation',           dot: 'var(--c-p88)', bg: 'var(--bg-p88)', text: 'var(--c-p88)' },
+];
+
+function getPhaseColors(phase) {
+  const p = Number(phase);
+  if(p===0) return { bg: 'var(--bg-p0)', text: 'var(--c-p0)' };
+  if(p===1) return { bg: 'var(--bg-p1)', text: 'var(--c-p1)' };
+  if(p===2) return { bg: 'var(--bg-p2)', text: 'var(--c-p2)' };
+  if(p===3) return { bg: 'var(--bg-p3)', text: 'var(--c-p3)' };
+  if(p===4) return { bg: 'var(--bg-p4)', text: 'var(--c-p4)' };
+  if(p===5) return { bg: 'var(--bg-p5)', text: 'var(--c-p5)' };
+  if(p===6) return { bg: 'var(--bg-p6)', text: 'var(--c-p6)' };
+  if(p===88) return { bg: 'var(--bg-p88)', text: 'var(--c-p88)' };
+  if(p===99) return { bg: 'var(--bg-p99)', text: 'var(--c-p99)' };
+  return { bg: 'var(--surface)', text: 'var(--text)' };
+}
+
+function phaseLabel(phase) {
+  const d = PHASE_DEFS.find(x => x.val === Number(phase));
+  return d ? d.label : 'Phase ' + phase;
+}
+
+function phaseOptions(currentPhase, email, i, hasStartedProd) {
+  const current = Number(currentPhase);
+
+  return PHASE_DEFS.map(d => {
+    let isCurrent = d.val === current;
+    let isDisabled = false;
+
+    // RÈGLES DE BLOCAGE
+    if (current === 0) {
+       // 1. Si DÉJÀ Rejeté (0) : on bloque tout le reste
+       if (d.val !== 0) isDisabled = true;
+    } 
+    else if (current === 88) {
+       // 2. Si DÉJÀ Annulé (88) : on bloque tout le reste
+       if (d.val !== 88) isDisabled = true;
+    } 
+    else {
+       // 3. Empêche de revenir en arrière dans le workflow normal (1 à 6)
+       if (d.val !== 88 && d.val !== 0 && d.val < current) {
+           isDisabled = true; 
+       }
+       // 4. Bloque la livraison (6) si le chrono n'a pas démarré
+       if (d.val === 6 && !hasStartedProd) {
+           isDisabled = true; 
+       }
+       // 5. NOUVEAUTÉ : Bloque le "Rejeté" (0) si on a validé la Phase 4, 5 ou 6
+       if (d.val === 0 && current >= 4) {
+           isDisabled = true;
+       }
+    }
+
+    let cls = 'phase-option';
+    if (isCurrent) cls += ' selected';
+    if (isDisabled) cls += ' disabled';
+
+    // Rend l'option non-cliquable si désactivée
+    const clickAction = isDisabled ? '' : `selectPhase(event,'${escAttr(email)}', ${d.val}, ${i}, '${d.label}')`;
+
+    return `<div class="${cls}" onclick="${clickAction}">
+      <span class="phase-option-dot" style="background:${d.dot}"></span>${d.label}
+    </div>`;
+  }).join('');
+}
+
+/* ── NAVIGATION VERS LE PROTOCOLE SPÉCIFIQUE ── */
+function openProtocolPhase(phase) {
+  switchTab('protocol'); // Change d'onglet
+  
+  // Un petit délai pour laisser l'onglet s'afficher avant de scroller
+  setTimeout(() => {
+    const target = document.getElementById('phase-' + phase);
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      // Petit effet de surbrillance temporaire
+      target.style.transform = 'scale(1.02)';
+      target.style.boxShadow = 'var(--shadow-lg)';
+      target.style.zIndex = '10';
+      setTimeout(() => {
+        target.style.transform = '';
+        target.style.boxShadow = 'var(--shadow-sm)';
+        target.style.zIndex = '';
+      }, 800);
+    }
+  }, 150);
+}
+
+/* ── GESTION DU MENU DÉROULANT DES PHASES ── */
+function togglePhaseDropdown(e, i) {
+  e.stopPropagation();
+  const drop = document.getElementById('psdrop-' + i);
+  const btn = e.currentTarget;
+  const isAlreadyOpen = drop.getAttribute('data-teleported') === 'true' && drop.style.display === 'block';
+
+  closeAllDropdowns();
+  if (isAlreadyOpen) return;
+
+  // Téléporte le dropdown dans le body pour échapper à overflow:hidden
+  if (drop.getAttribute('data-teleported') !== 'true') {
+    document.body.appendChild(drop);
+    drop.setAttribute('data-teleported', 'true');
+  }
+
+  const rect = btn.getBoundingClientRect();
+  drop.style.position = 'fixed';
+  drop.style.top = (rect.bottom + 4) + 'px';
+  drop.style.left = rect.left + 'px';
+  drop.style.minWidth = rect.width + 'px';
+  drop.style.zIndex = '9999';
+  drop.style.display = 'block';
+  btn.classList.add('open');
+}
+
+function closeAllDropdowns() {
+  document.querySelectorAll('.phase-dropdown').forEach(el => {
+    el.style.display = 'none';
+  });
+  document.querySelectorAll('.phase-select-btn').forEach(el => el.classList.remove('open'));
+  document.querySelectorAll('.crm-card').forEach(el => el.classList.remove('has-open-dropdown'));
+}
+
+// Clic ailleurs sur la page ferme tous les menus
+document.addEventListener('click', closeAllDropdowns);
+
+/* Modale Dynamique de Changement de Phase */
+let _pendingPhaseChange = null;
+
+function cancelPendingPhase() {
+  closeModal('modal-confirm-phase');
+  _pendingPhaseChange = null;
+}
+
+function confirmPendingPhase() {
+  if (!_pendingPhaseChange) return;
+  const { email, newPhase, i } = _pendingPhaseChange;
+  cancelPendingPhase();
+  executePhaseChange(email, newPhase, i);
+}
+
+function selectPhase(e, email, newPhase, i, label) {
+  if (e) e.stopPropagation();
+  closeAllDropdowns(null);
+
+  const w = db.workflow.find(x => x[4] === email);
+  const currentPhase = w ? Number(w[9]) : null;
+
+  if (newPhase === currentPhase) return;
+
+  _pendingPhaseChange = { email, newPhase, i };
+
+  // Personnalisation de la modale en fonction du choix
+  const title = document.getElementById('confirm-phase-title');
+  const desc = document.getElementById('confirm-phase-desc');
+  const btn = document.getElementById('confirm-phase-btn');
+
+  title.textContent = "Passer en " + label;
+  btn.style = ""; // Reset du style inline
+  btn.className = "modal-btn primary";
+
+  if (newPhase === 5) {
+     desc.textContent = "Voulez-vous lancer le sprint de production ? Cela démarrera immédiatement le compte à rebours.";
+  } else if (newPhase === 6) {
+     desc.textContent = "Confirmez-vous le passage en Phase 6 (Livré) ? Le chronomètre sera arrêté définitivement.";
+     btn.style.background = "var(--c-p6)"; btn.style.color = "white"; btn.style.border = "none";
+  } else if (newPhase === 88) {
+     desc.textContent = "Confirmez-vous l'annulation de ce projet ? (Vous pourrez le réinitialiser plus tard).";
+     btn.className = "modal-btn danger";
+  } else {
+     desc.textContent = "Confirmez-vous l'avancement du projet vers cette nouvelle étape ?";
+  }
+
+  openModal('modal-confirm-phase');
+}
+
+function executePhaseChange(email, newPhase, i) {
+  const w = db.workflow.find(x => x[4] === email);
+  const now = Date.now();
+
+  if (w) {
+    while (w.length < 15) w.push(''); 
+    if (newPhase === 5) {
+       w[13] = now; 
+       w[14] = '';  
+    } else if (newPhase === 6) {
+       if (!w[13]) w[13] = now - TIMER_DURATION_MS; 
+       w[14] = now; 
+    }
+    
+    w[9] = newPhase;
+    if (newPhase === 0) w[8] = 'REJETÉ';
+    else if (newPhase === 6) w[8] = 'LIVRÉ';
+    else if (newPhase === 99) w[8] = 'EN ATTENTE';
+    else if (newPhase === 88) w[8] = 'ANNULÉ';
+    else w[8] = 'EN COURS';
+  }
+
+  renderWorkflow(); 
+  changePhase(email, newPhase); 
+}
+
+/* ── BOUTON RESET PROJET ── */
+function confirmReset(email, nom) {
+  document.getElementById('modal-reset-desc').innerHTML = `Vous allez réinitialiser <span class="modal-name-hl">${escHtml(nom)}</span> (retour en Phase 1, effacement des compteurs et maintenance). Continuer ?`;
+  document.getElementById('modal-reset-confirm').onclick = () => { closeModal('modal-reset'); doReset(email); };
+  openModal('modal-reset');
+}
+
+function doReset(email) {
+  const w = db.workflow.find(x => x[4] === email);
+  if (w) {
+    w[9] = 1; // Retour Phase 1
+    w[8] = 'EN COURS';
+    w[12] = 0; // Retire la maintenance
+    w[13] = ''; // Vide la date de début
+    w[14] = ''; // Vide la date de fin
+  }
+  renderWorkflow();
+  showToast('Projet réinitialisé', 'success');
+  changePhase(email, 1);
+  // Coupe la maintenance silencieusement côté serveur
+  fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ action: 'updateMaintenance', email: email, state: 0 }) }).catch(()=>{});
+}
+
+/* ── BOUTON ARCHIVER PROJET ── */
+function confirmArchive(email, nom) {
+  document.getElementById('modal-archive-desc').innerHTML = `Vous êtes sur le point d'archiver <span class="modal-name-hl">${escHtml(nom)}</span>. Il sera déplacé dans l'onglet "Archivés" de votre base de données.`;
+  document.getElementById('modal-archive-confirm').onclick = () => { closeModal('modal-archive'); doArchive(email, nom); };
+  openModal('modal-archive');
+}
+
+async function doArchive(email, nom) {
+  // Transfert immédiat dans l'interface de workflow -> archives
+  const w = db.workflow.find(x => x[4] === email);
+  if (w) db.archives.push(w);
+  db.workflow = db.workflow.filter(x => x[4] !== email);
+  
+  renderAll(); // Met à jour tous les écrans
+  showToast(`Dossier ${nom} archivé`, 'success');
+
+  try {
+    await fetch(SCRIPT_URL, { 
+      method: 'POST', mode: 'no-cors', 
+      body: JSON.stringify({ action: 'archive', email: email }) 
+    });
+  } catch(e) {}
+}
+
+// ── NAVIGATION & SPA ───────────────────────────────────────────────────
+function openSite(url) { if(url) window.open(url.startsWith('http')?url:'https://'+url, '_blank'); }
+
+const TITLES = {
+  prospects:  ['Prospection', 'Base de données prospects'],
+  workflow:   ['Workflow actif', 'Projets en production'],
+  archives:   ['Archives', 'Historique des projets clôturés'],
+  protocol:   ['Playbook Commercial', 'Méthode de vente et protocoles (Phases 0 à 6)'],
+  territoire: ['Territoire', 'Répartition géographique des prospects et clients'],
+};
+
+function switchTab(tab) {
+  document.querySelectorAll('.view').forEach(e => e.classList.remove('active'));
+  document.getElementById('view-' + tab).classList.add('active');
+  
+  document.querySelectorAll('.nav-btn').forEach(e => e.classList.remove('active'));
+  document.getElementById('btn-' + tab).classList.add('active');
+  
+  document.getElementById('topbar-title').textContent = TITLES[tab][0];
+  document.getElementById('topbar-sub').textContent   = TITLES[tab][1];
+  
+  document.getElementById('scroll-area').scrollTop = 0;
+  if (tab === 'territoire') renderTerritoire();
+}
+
+// ── ACTIONS CRM ────────────────────────────────────────────────────────
+async function changePhase(email, newPhase) {
+  const phaseNumber = Number(newPhase);
+  const w = db.workflow.find(x => x[4] === email);
+  if (w) {
+    w[9] = phaseNumber;
+    if (phaseNumber === 0) w[8] = 'REJETÉ';
+    else if (phaseNumber === 6) w[8] = 'LIVRÉ';
+    else if (phaseNumber === 99) w[8] = 'EN ATTENTE';
+    else w[8] = 'EN COURS';
+  }
+  showToast('Phase mise à jour', 'success');
+  // Envoi des données (inclus les dates en index 13 et 14)
+  try { 
+    await fetch(SCRIPT_URL, { 
+      method: 'POST', mode: 'no-cors', 
+      body: JSON.stringify({ 
+        action: 'updatePhase', 
+        email: email, 
+        phase: phaseNumber,
+        dateStart: w ? w[13] : '',
+        dateEnd: w ? w[14] : ''
+      }) 
+    }); 
+  } catch {}
+}
+
+let _driveCtx = null;
+function openDriveModal(email, nom) {
+  _driveCtx = { email };
+  document.getElementById('modal-drive-title').textContent = `${nom}`;
+  document.getElementById('modal-drive-input').value = driveCache[email] || '';
+  document.getElementById('modal-drive-confirm').onclick = (e) => {
+    e.stopPropagation();
+    const link = document.getElementById('modal-drive-input').value.trim();
+    closeModal('modal-drive');
+    saveDriveLink(link);
+  };
+  openModal('modal-drive');
+}
+async function saveDriveLink(link) {
+  const email = _driveCtx?.email; if(!email) return;
+  
+  // Cherche dans Workflow et met à jour si trouvé
+  const w = db.workflow.find(x => x[4] === email); 
+  if(w) { while(w.length<12) w.push(''); w[11]=link; }
+  
+  // Cherche aussi dans les Archives et met à jour si trouvé
+  const a = db.archives.find(x => x[4] === email); 
+  if(a) { while(a.length<12) a.push(''); a[11]=link; }
+  
+  driveCache[email] = link;
+  showToast(link ? 'Drive enregistré' : 'Drive supprimé', 'success');
+  
+  // Met à jour l'écran immédiatement
+  renderAll(); 
+  
+  try { 
+    await fetch(SCRIPT_URL, { 
+      method:'POST', mode:'no-cors', body:JSON.stringify({action:'updateDrive', email, link}) 
+    }); 
+  } catch{}
+}
+
+function confirmPromote(email, nom) {
+  document.getElementById('modal-promote-desc').innerHTML = `Vous allez activer le projet pour <span class="modal-name-hl">${escHtml(nom)}</span>. Il passera en Phase 1.`;
+  document.getElementById('modal-promote-confirm').onclick = (e) => { e.stopPropagation(); closeModal('modal-promote'); doPromote(email, nom); };
+  openModal('modal-promote');
+}
+async function doPromote(email, nom) {
+  const p = db.prospects.find(x => x[3] === email); if(!p) return;
+  const data = { nom:p[0], spec:p[1], ville:p[2], email:p[3], tel:p[4], aSite:p[5], lienSite:p[6] };
+  db.prospects = db.prospects.filter(x => x[3] !== email); renderAll(); switchTab('workflow'); showToast(`Lancement du projet ${nom}…`);
+  try { await fetch(SCRIPT_URL, { method:'POST', mode:'no-cors', body:JSON.stringify({action:'promote', data}) }); await wait(1500); loadData(); showToast(`${nom} ajouté au Workflow`, 'success'); } catch{}
+}
+
+function confirmDelete(type, email, nom) {
+  document.getElementById('modal-delete-desc').innerHTML = `Supprimer définitivement <span class="modal-name-hl">${escHtml(nom)}</span> ? Cette action ne peut pas être annulée.`;
+  document.getElementById('modal-delete-confirm').onclick = (e) => { e.stopPropagation(); closeModal('modal-delete'); doDelete(type, email, nom); };
+  openModal('modal-delete');
+}
+async function doDelete(type, email, nom) {
+  // On met à jour l'interface instantanément selon le bon onglet
+  if (type === 'prospect') {
+    db.prospects = db.prospects.filter(x => x[3] !== email);
+  } else if (type === 'workflow') {
+    db.workflow = db.workflow.filter(x => x[4] !== email);
+  } else if (type === 'archives') {
+    db.archives = db.archives.filter(x => x[4] !== email); // <-- NOUVEAU
+  }
+  
+  renderAll(); 
+  showToast(`${nom} supprimé`, 'warn');
+  
+  try { 
+    await fetch(SCRIPT_URL, { 
+      method:'POST', 
+      mode:'no-cors', 
+      body:JSON.stringify({ action:'delete', type, email }) 
+    }); 
+    await wait(1500); 
+    loadData(); 
+  } catch{}
+}
+
+let _noteCtx = null;
+function openNoteModal(type, email, nom) {
+  _noteCtx = { type, email };
+  const rec = type==='prospect' ? db.prospects.find(x=>x[3]===email) : db.workflow.find(x=>x[4]===email);
+  const cur = rec ? (rec[type==='prospect'?8:10] || '') : '';
+  document.getElementById('modal-note-title').textContent = `Note — ${nom}`;
+  document.getElementById('modal-note-input').value = cur;
+  
+  document.getElementById('modal-note-confirm').onclick = (e) => {
+    e.stopPropagation();
+    const note = document.getElementById('modal-note-input').value.trim();
+    closeModal('modal-note');
+    saveNote(note);
+  };
+  openModal('modal-note');
+}
+async function saveNote(note) {
+  const {type,email} = _noteCtx; const idx = type==='prospect'?8:10;
+  if (type === 'prospect') { 
+    const p = db.prospects.find(x => x[3] === email); if (p) p[idx] = note; 
+  } else { 
+    const w = db.workflow.find(x => x[4] === email); 
+    if (w) { w[idx] = note; } 
+    else { const a = db.archives.find(x => x[4] === email); if (a) a[idx] = note; } 
+  }
+  renderAll(); showToast(note?'Note enregistrée':'Note supprimée', 'success');
+  try { await fetch(SCRIPT_URL, { method:'POST', mode:'no-cors', body:JSON.stringify({action:'updateNote', type, email, note}) }); } catch{}
+}
+
+function importCSV(event) {
+  const file = event.target.files[0]; 
+  if(!file) return;
+  
+  event.target.value = ''; // Reset l'input
+  const fr = new FileReader();
+  
+  fr.onload = async function(e) {
+    const text = e.target.result;
+    
+    // 1. Lecteur CSV robuste (gère les virgules à l'intérieur des guillemets)
+    const rows = [];
+    let row = [];
+    let inQuotes = false;
+    let val = '';
+    
+    for (let i = 0; i < text.length; i++) {
+      let char = text[i];
+      if (inQuotes) {
+        if (char === '"') {
+          if (i + 1 < text.length && text[i+1] === '"') { val += '"'; i++; }
+          else { inQuotes = false; }
+        } else { val += char; }
+      } else {
+        if (char === '"') { inQuotes = true; }
+        else if (char === ',') { row.push(val.trim()); val = ''; }
+        else if (char === '\n' || char === '\r') {
+          if (char === '\r' && text[i+1] === '\n') i++;
+          row.push(val.trim());
+          if (row.join('').trim() !== '') rows.push(row);
+          row = []; val = '';
+        } else { val += char; }
+      }
+    }
+    if (val || row.length > 0) { row.push(val.trim()); rows.push(row); }
+
+    // 2. On retire la ligne d'en-tête
+    const dataRows = rows.slice(1);
+    
+    // 3. Mapping — supporte les 2 formats CSV (ancien et nouveau scraper)
+    // Nouveau format (server.py v3): Nom, Spécialité, Ville, Adresse complète, Téléphone, Site web, Score SEO, Score Label, Note Google, Avis Google, Google Maps
+    // Ancien format: Nom, Spec, Ville, Adresse, Tel, Site, Score, Label, Note, Avis, Maps
+    
+    // Détecter le format via l'en-tête
+    const header = rows[0] || [];
+    const isNewFormat = header.some(h => h.includes('Spécialité') || h.includes('complète') || h.includes('SEO'));
+    
+    const data = dataRows.map(c => {
+      const nom = c[0] || 'Inconnu';
+      const spec = isNewFormat ? (c[1] || '') : (c[1] || '');
+      const ville = isNewFormat ? (c[2] || '') : (c[2] || '');
+      const adresse = isNewFormat ? (c[3] || '') : (c[3] || '');
+      const tel = isNewFormat ? (c[4] || '') : (c[4] || '');
+      const siteUrl = isNewFormat ? (c[5] || '') : (c[5] || '');
+      const score = isNewFormat ? (c[6] || '') : (c[6] || '');
+      const label = isNewFormat ? (c[7] || '') : (c[7] || '');
+      const maps = isNewFormat ? (c[10] || '') : (c[10] || '');
+      const aSite = siteUrl.length > 4;
+      
+      // ID Unique (Faux email) pour la déduplication du CRM
+      const cleanId = (nom + "-" + ville).toLowerCase().replace(/[^a-z0-9]/g, '');
+      const fakeEmail = cleanId + "@cabinet.local";
+      
+      return { 
+        nom, spec, ville, adresse, tel,
+        lienSite: siteUrl,
+        aSite,
+        score,
+        label,
+        maps,
+        email: fakeEmail
+      };
+    });
+
+    if(!data.length) { 
+      showToast('Fichier vide ou invalide', 'warn'); 
+      return; 
+    }
+    
+    showToast('Importation vers Google Sheet en cours...', 'info');
+    document.body.style.cursor = 'wait';
+    
+    try {
+      // 4. Envoi propre vers Google Apps Script
+      await fetch(SCRIPT_URL, { 
+        method: 'POST', 
+        mode: 'no-cors', 
+        body: JSON.stringify({action: 'importCSV', data: data}) 
+      });
+      
+      await wait(2000); // Laisse le temps à Google Sheet de digérer
+      
+      // 5. Déduplication automatique
+      const res = await fetch(SCRIPT_URL, { method:'POST', body:JSON.stringify({action:'deduplicate'}) });
+      const json = await res.json();
+      
+      await loadData(); // Rafraîchit l'interface
+      showDedupResult(json.removed || 0, data.length);
+      
+    } catch (err) { 
+      // Comme on est en no-cors sur la première requête, on force le rechargement
+      await wait(2000);
+      await loadData();
+      showToast(`${data.length} prospects importés`, 'success');
+    } finally {
+      document.body.style.cursor = 'default';
+    }
+  };
+  
+  fr.readAsText(file);
+}
+
+async function doDeduplicate() {
+  const btn = document.getElementById('btn-dedup');
+  btn.disabled = true; btn.classList.add('spinning');
+  try {
+    const res = await fetch(SCRIPT_URL, { method:'POST', body:JSON.stringify({action:'deduplicate'}) });
+    const json = await res.json();
+    const removed = json.removed ?? 0;
+    await loadData();
+    showDedupResult(removed, null);
+  } catch { showToast('Erreur déduplication', 'error'); }
+  finally { btn.disabled = false; btn.classList.remove('spinning'); }
+}
+
+function showDedupResult(removed, imported) {
+  let msg = '';
+  if (imported !== null) {
+    msg = `<strong>${imported}</strong> prospect(s) importé(s).`;
+    msg += removed > 0
+      ? `<br><br>⚠️ <strong>${removed}</strong> doublon(s) supprimé(s) (basé sur les adresses e-mail).`
+      : `<br><br>✅ Aucun doublon détecté.`;
+  } else {
+    msg = removed > 0
+      ? `<strong>${removed}</strong> doublon(s) supprimé(s) (basé sur les adresses e-mail).`
+      : `✅ Aucun doublon détecté dans la base.`;
+  }
+  document.getElementById('modal-dedup-desc').innerHTML = msg;
+  openModal('modal-dedup');
+}
+// Boucle d'actualisation du Compteur (toutes les secondes)
+setInterval(() => {
+  const now = Date.now();
+  document.querySelectorAll('.timer-badge').forEach(el => {
+    const start = parseInt(el.getAttribute('data-start'));
+    if (!start) return;
+
+    const elapsed = now - start;
+    const remaining = TIMER_DURATION_MS - elapsed;
+    const isSec = TIMER_UNIT === 'sec';
+
+    if (remaining < 0) {
+      const diff = Math.abs(remaining);
+      const val = isSec ? Math.ceil(diff/1000) : Math.ceil(diff/(1000*60*60*24));
+      el.className = 'badge timer-badge negative blink';
+      el.innerHTML = `⏱️ -${val}${isSec?'s':'j'}`;
+    } else if (remaining <= TIMER_WARNING_MS) {
+      const val = isSec ? Math.ceil(remaining/1000) : Math.ceil(remaining/(1000*60*60*24));
+      el.className = 'badge timer-badge urgent';
+      el.innerHTML = `⏱️ ${val}${isSec?'s':'j'}`;
+    } else {
+      const val = isSec ? Math.ceil(remaining/1000) : Math.ceil(remaining/(1000*60*60*24));
+      el.className = 'badge timer-badge';
+      el.innerHTML = `⏱️ ${val}${isSec?'s':'j'}`;
+    }
+  });
+}, 1000);
+
+</script>
+</body>
+</html>
